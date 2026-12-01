@@ -319,7 +319,7 @@ def main():
                     const selectionStyle=getComputedStyle(builtinCard);
                     if(selectionStyle.userSelect!=='none'&&selectionStyle.webkitUserSelect!=='none')throw Error('Template card text selection should be disabled');
                     const developGroup=document.querySelector('[data-group-name="開發"]');
-                    if(developGroup.querySelector('.template-group-title > strong + .template-group-count')?.textContent!=='2')throw Error('Group count should sit beside its title and include every card');
+                    if(developGroup.querySelector('.template-group-title > strong + .template-group-count')?.textContent!=='1')throw Error('Group count should sit beside its title and include the single built-in card');
                     if(!developGroup.querySelector('header > [data-delete-group]'))throw Error('Group delete control should sit at the top-right of the group');
                     const selection=document.getSelection(),range=document.createRange();range.selectNodeContents(builtinCard.querySelector('.template-card-title'));selection.removeAllRanges();selection.addRange(range);
                     await dragCard(builtinCard,document.querySelector('[data-group-name="桌面刪除驗收"]'),41);
@@ -343,11 +343,6 @@ def main():
                     if(moved.category!=='一般')throw Error('Deleted group did not keep prompt');
                     const builtinPreference=(await window.pywebview.api.list_prompt_template_preferences(project)).data.find(item=>item.template_key==='develop-feature');
                     if(builtinPreference.category!=='一般')throw Error('Deleted group did not keep built-in template');
-                    const writingGroup=document.querySelector('[data-group-name="寫作"]');writingGroup.querySelector('[data-delete-group]').click();
-                    await waitFor(()=>!document.querySelector('[data-group-name="寫作"]'));
-                    if(!document.querySelector('[data-group-name="一般"] [data-template-card="readable-summary"]'))throw Error('Deleted built-in group card did not move to fallback');
-                    const writingPreference=(await window.pywebview.api.list_prompt_template_preferences(project)).data.find(item=>item.template_key==='readable-summary');
-                    if(writingPreference?.category!=='一般')throw Error('Deleted built-in group was not persisted');
                     builtinCard=document.querySelector('[data-template-card="develop-feature"]');builtinCard.querySelector('[data-delete-template]').click();
                     await waitFor(()=>builtinCard.classList.contains('is-deleting'));
                     await waitFor(()=>!document.querySelector('[data-template-card="develop-feature"]'));

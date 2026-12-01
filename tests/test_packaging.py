@@ -10,6 +10,12 @@ from ai_memory_app.app import check_document_ai
 from ai_memory_app.services.desktop_api import DesktopApi
 
 
+def test_distribution_keeps_one_builtin_prompt_example():
+    source = (Path(__file__).resolve().parents[1] / 'web-ui/prompt-templates.js').read_text(encoding='utf-8')
+    assert source.count("{id:") == 1
+    assert "id:'develop-feature'" in source
+
+
 def test_packaged_ai_check_is_offline(monkeypatch):
     def forbid(*args, **kwargs):
         pytest.fail('Packaging check must not access real network or credentials')
