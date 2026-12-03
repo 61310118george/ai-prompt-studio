@@ -58,13 +58,23 @@ PYINSTALLER_CONFIG_DIR=.pyinstaller-cache PYTHONPATH=src .venv/bin/pyinstaller \
 STAGING_DIR="$(mktemp -d /private/tmp/prompt-studio-sign.XXXXXX)"
 trap 'rm -rf "$STAGING_DIR"' EXIT
 STAGED_APP="$STAGING_DIR/AI Prompt Studio Next.app"
+DIST_APP="$ROOT_DIR/dist/AI Prompt Studio Next.app"
 ditto --norsrc --noextattr "dist/AI Prompt Studio Next.app" "$STAGED_APP"
 xattr -cr "$STAGED_APP"
 codesign --force --deep --sign - "$STAGED_APP"
 codesign --verify --deep --strict "$STAGED_APP"
 "$STAGED_APP/Contents/MacOS/AI Prompt Studio Next" --self-test
 assert_app_closed
-ditto --norsrc --noextattr "$STAGED_APP" "dist/AI Prompt Studio Next.app"
+# Copy into a fresh bundle. Merging into an existing bundle can preserve stale
+# Finder/resource-fork metadata and make strict signature verification fail.
+rm -rf "$DIST_APP"
+ditto --norsrc --noextattr "$STAGED_APP" "$DIST_APP"
+# Some synced/file-provider folders attach provenance metadata immediately after
+# a copy. Clear it and renew the ad-hoc signature at the final location.
+xattr -cr "$DIST_APP"
+codesign --force --deep --sign - "$DIST_APP"
+codesign --verify --deep --strict "$DIST_APP"
+"$DIST_APP/Contents/MacOS/AI Prompt Studio Next" --self-test
 
 mkdir -p release
 ditto -c -k --sequesterRsrc --keepParent \
