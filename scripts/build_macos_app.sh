@@ -73,6 +73,9 @@ ditto --norsrc --noextattr "$STAGED_APP" "$DIST_APP"
 # a copy. Clear it and renew the ad-hoc signature at the final location.
 xattr -cr "$DIST_APP"
 codesign --force --deep --sign - "$DIST_APP"
+# Finder can restore its bundle metadata while codesign is still walking the
+# copied app. Remove only that unsigned metadata once more before verification.
+xattr -d com.apple.FinderInfo "$DIST_APP" 2>/dev/null || true
 codesign --verify --deep --strict "$DIST_APP"
 "$DIST_APP/Contents/MacOS/AI Prompt Studio Next" --self-test
 
