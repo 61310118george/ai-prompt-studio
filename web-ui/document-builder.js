@@ -1,23 +1,25 @@
-import { DOCUMENT_TYPES, fieldsFor, profileNote, profileKey, TOPICS, topicContext, compileDocument } from './document-catalog.js';
+import { CREATION_TYPES, DOCUMENT_TYPES, fieldsFor, profileNote, profileKey, projectIntake, TOPICS, topicContext, compileDocument } from './document-catalog.js';
 import { mountDocumentAi } from './document-ai.js';
 import { isDeveloper } from './developer-mode.js';
 
 export function mountDocumentBuilder({root, bridge, esc, getTitle, getContent, setContent, onTags, onChange}) {
   const host=root.querySelector('#documentBuilder');
-  host.innerHTML=`<fieldset id="documentTypeTabs" class="document-type-tabs" aria-label="文件類型"></fieldset>
+  host.innerHTML=`<fieldset id="documentCreationTabs" class="document-type-tabs creation-type-tabs" aria-label="建立方式"></fieldset>
+    <fieldset id="documentTypeTabs" class="document-type-tabs document-subtype-tabs" aria-label="提示詞文件類型" hidden></fieldset>
     <p id="documentPurpose" class="document-purpose" hidden></p>
-    <div id="documentFormArea" hidden><fieldset class="prompt-tag-field"><legend>標籤（各選一項，非必填）</legend><div id="documentTopics" class="prompt-tag-options"></div><div id="promptTagOptions" class="prompt-tag-options document-subtopics"></div></fieldset>
+    <div id="documentFormArea" hidden><section id="projectIntake" class="project-intake" hidden><div class="document-section-heading"><div><h4>專案基本資料</h4><p>這些共用資料會提供給 AI 避免重複提問；仍會依三種文件用途分別整理，不會整段複製。</p></div></div><div id="projectIntakeFields" class="project-intake-grid"></div></section>
+    <fieldset class="prompt-tag-field"><legend>主題標籤（各選一項，非必填）</legend><p class="field-help">文件類型決定固定骨架；標籤只調整問題用語與追加主題內容。</p><div id="documentTopics" class="prompt-tag-options"></div><div id="promptTagOptions" class="prompt-tag-options document-subtopics"></div></fieldset>
     <button type="button" class="button secondary document-write-button" id="documentAiWrite" disabled>AI 輔助撰寫</button><p id="documentAiMessage" role="status"></p>
     <nav id="documentSteps" class="document-steps" aria-label="專案文件進度" hidden></nav>
     <div id="documentFields" class="document-fields"></div>
     <div id="documentStepActions" class="inline-actions" hidden><button type="button" class="button secondary" id="documentPrevious">上一步</button><button type="button" class="button primary" id="documentNext">完成並繼續</button></div>
     </div>`;
-  const $=id=>host.querySelector(`#${id}`), stages=['core','memory','skill'];
+  const $=id=>host.querySelector(`#${id}`), stages=['core','memory','skill'], singleTypes=new Set(stages);
   $('documentAiWrite').before(root.querySelector('#promptTitleField'));
   $('documentFormArea').prepend(root.querySelector('#promptCategory').closest('label'));
-  const empty=()=>({schemaVersion:2,mode:'',active:'core',major:'',minors:[],documents:{},topicDrafts:{},skillName:'project-workflow'});
+  const empty=()=>({schemaVersion:2,creation:'',mode:'',active:'core',major:'',minors:[],common:{},documents:{},topicDrafts:{},skillName:'project-workflow'});
   let data=empty(), revision=0, catalog=[], aiBusy=false;
-  const allowedTypes=()=>Object.entries(DOCUMENT_TYPES).filter(([key])=>key!=='mcp'||isDeveloper());
+  const creation=()=>data.mode==='project'?'project':data.mode==='mcp'?'mcp':singleTypes.has(data.mode)||data.creation==='document'?'document':'';
   const active=()=>data.mode==='project'?data.active:data.mode;
   const doc=()=>data.documents[active()]||(data.documents[active()]={fields:{},content:''});
   const stash=()=>{if(active())doc().content=getContent();};
@@ -28,12 +30,16 @@ export function mountDocumentBuilder({root, bridge, esc, getTitle, getContent, s
       throw Error(`「${DOCUMENT_TYPES[key]}」表單已變更，請先更新預覽，再輸出。`);
   };
   const tags=()=>data.major?[data.major,...data.minors.map(minor=>`${data.major}/${minor}`)].join(','):'';
+  const projectContext=()=>projectIntake().map(field=>[field.label,(data.common||{})[field.id]?.trim()]).filter(([,value])=>value).map(([label,value])=>`${label}：${value}`).join('\n');
   const gate=()=>{
     const hasTitle=Boolean(getTitle().trim());
+    host.querySelectorAll('[name="creationType"]').forEach(input=>{input.checked=input.value===creation();});
     host.querySelectorAll('[name="documentType"]').forEach(input=>{input.checked=input.value===data.mode;});
+    $('documentTypeTabs').hidden=creation()!=='document';
     $('documentFormArea').hidden=!data.mode;
-    $('documentPurpose').hidden=!data.mode;
-    $('documentPurpose').textContent=profileNote(data.mode);
+    $('documentPurpose').hidden=!creation();
+    $('documentPurpose').textContent=profileNote(data.mode||creation());
+    $('projectIntake').hidden=data.mode!=='project';
     $('documentFields').hidden=!hasTitle;
     $('documentSteps').hidden=!hasTitle||data.mode!=='project';
     $('documentStepActions').hidden=!hasTitle||data.mode!=='project';
@@ -42,6 +48,14 @@ export function mountDocumentBuilder({root, bridge, esc, getTitle, getContent, s
     host.querySelectorAll('[data-field-ai]').forEach(button=>{button.disabled=aiBusy||!doc().fields[button.dataset.fieldAi]?.trim();});
   };
   const notify=()=>{revision++;gate();onChange();};
+  const renderProjectIntake=()=>{
+    data.common ||= {};
+    $('projectIntakeFields').innerHTML=projectIntake().map(field=>`<div class="document-field"><label for="projectIntake-${field.id}">${esc(field.label)}${field.required?'（必填）':''}</label><p class="document-question" id="projectQuestion-${field.id}">${esc(field.question)}</p><textarea id="projectIntake-${field.id}" data-project-field="${field.id}" rows="2" maxlength="${field.maxLength||2000}" aria-describedby="projectQuestion-${field.id}" placeholder="請填寫已確認內容；未知可留白。"></textarea></div>`).join('');
+    $('projectIntakeFields').querySelectorAll('[data-project-field]').forEach(input=>{
+      input.value=data.common[input.dataset.projectField]||'';
+      input.oninput=()=>{data.common[input.dataset.projectField]=input.value;notify();};
+    });
+  };
   const renderTags=()=>{
     $('documentTopics').innerHTML=Object.keys(TOPICS).map(name=>`<label class="prompt-tag-chip"><input type="radio" name="documentTopic" value="${esc(name)}"><span>${esc(name)}</span></label>`).join('');
     $('documentTopics').querySelectorAll('input').forEach(input=>{
@@ -63,7 +77,7 @@ export function mountDocumentBuilder({root, bridge, esc, getTitle, getContent, s
     setContent(active()?doc().content:'');onTags(tags());renderTags();renderFields();renderSteps();notify();
   }
   const ai=mountDocumentAi({bridge,status:$('documentAiMessage'),busyChanged:value=>{aiBusy=value;gate();},
-    snapshot:()=>({schema_version:2,major:data.major,minor:data.minors[0]||'',title:getTitle(),tags:tags(),document_type:active(),guidance:topicContext(data.major,data.minors),
+    snapshot:()=>({schema_version:2,major:data.major,minor:data.minors[0]||'',title:getTitle(),tags:tags(),document_type:active(),guidance:topicContext(data.major,data.minors),project_context:projectContext(),
       fields:structuredClone(active()?doc().fields:{}),source:getContent(),revision,mode:data.mode}),
     onApply:fields=>{Object.assign(doc().fields,fields);renderFields();notify();},
   });
@@ -105,18 +119,27 @@ export function mountDocumentBuilder({root, bridge, esc, getTitle, getContent, s
     setContent(next+(extra?`\n## 自訂模板補充\n\n${extra}\n`:''));stash();doc().builtFields=signature();renderSteps();notify();return true;
   }
   function renderTypeTabs(){
-    $('documentTypeTabs').innerHTML=allowedTypes().map(([key,label])=>`<label><input type="radio" name="documentType" value="${key}" id="documentType-${key}"><span>${label}</span></label>`).join('');
+    const primary=[...Object.entries(CREATION_TYPES),...(isDeveloper()?[['mcp','MCP（開發者）']]:[])];
+    $('documentCreationTabs').innerHTML=primary.map(([key,label])=>`<label><input type="radio" name="creationType" value="${key}" id="creationType-${key}"><span>${label}</span></label>`).join('');
+    host.querySelectorAll('[name="creationType"]').forEach(input=>input.onchange=()=>{
+      stash();data.creation=input.value;
+      if(input.value==='project'){data.mode='project';data.active='core';}
+      else if(input.value==='mcp')data.mode='mcp';
+      else if(!singleTypes.has(data.mode))data.mode='';
+      setContent(active()?doc().content:'');renderFields();renderSteps();renderProjectIntake();gate();notify();
+    });
+    $('documentTypeTabs').innerHTML=stages.map(key=>`<label><input type="radio" name="documentType" value="${key}" id="documentType-${key}"><span>${DOCUMENT_TYPES[key]}</span></label>`).join('');
     host.querySelectorAll('[name="documentType"]').forEach(input=>{
       input.checked=input.value===data.mode;
       input.onchange=()=>{
-        stash();data.mode=input.value;if(data.mode==='project')data.active='core';
+        stash();data.creation='document';data.mode=input.value;
         setContent(doc().content);renderFields();renderSteps();gate();notify();
       };
     });
   }
   document.addEventListener('developer-mode-changed',event=>{
     if(!event.detail?.enabled&&data.mode==='mcp'){
-      stash();data.mode='';data.active='core';setContent('');onTags('');renderFields();renderSteps();notify();
+      stash();data.creation='';data.mode='';data.active='core';setContent('');onTags('');renderFields();renderSteps();notify();
     }
     renderTypeTabs();gate();
   });
@@ -132,7 +155,7 @@ export function mountDocumentBuilder({root, bridge, esc, getTitle, getContent, s
     }catch(error){root.querySelector('#documentBuilderError').textContent=error.message;}
   };
   const error=document.createElement('p');error.id='documentBuilderError';error.setAttribute('role','alert');host.append(error);
-  renderTypeTabs();renderTags();gate();
+  renderTypeTabs();renderTags();renderProjectIntake();gate();
   return {
     build, gate, tags, active, assertSynced:()=>assertSynced(active()), isProject:()=>data.mode==='project', isMcp:()=>isDeveloper()&&data.mode==='mcp', ready:()=>Boolean(data.mode&&getTitle().trim()),
     setCatalog:items=>{catalog=items;},
@@ -140,9 +163,10 @@ export function mountDocumentBuilder({root, bridge, esc, getTitle, getContent, s
     restore:(value,legacy=false)=>{
       if(typeof value==='string'){try{value=JSON.parse(value);}catch{value=null;}}
       data=value?.mode?structuredClone(value):empty();
-      data.documents ||= {};data.topicDrafts ||= {};data.schemaVersion=2;
+      data.documents ||= {};data.topicDrafts ||= {};data.common ||= {};data.schemaVersion=2;
       if(!value?.mode&&legacy){data.mode='memory';data.documents.memory={fields:{},content:getContent()};}
       if(!DOCUMENT_TYPES[data.mode]||(data.mode==='mcp'&&!isDeveloper()))data.mode='';
+      data.creation=data.mode==='project'?'project':data.mode==='mcp'?'mcp':singleTypes.has(data.mode)?'document':'';
       if(!stages.includes(data.active))data.active='core';
       if(!TOPICS[data.major])data.major='';
       const previousTags=[data.major,...(data.minors||[]).map(minor=>`${data.major}/${minor}`)].filter(Boolean).join(',');
@@ -150,7 +174,7 @@ export function mountDocumentBuilder({root, bridge, esc, getTitle, getContent, s
       if(previousTags!==tags()||value?.schemaVersion!==2)Object.values(data.documents).forEach(item=>{delete item.builtFields;});
       onTags(tags());
       data.skillName ||= 'project-workflow';
-      revision++;renderTags();renderFields();renderSteps();gate();
+      revision++;renderTags();renderFields();renderSteps();renderProjectIntake();gate();
     },
     documents:()=>{stash();stages.forEach(assertSynced);return Object.fromEntries(stages.map(key=>[key,data.documents[key]?.content||'']));},
     mcpProject:()=>{if(!isDeveloper())throw Error('此功能僅限開發人員，請先解鎖開發人員模式。');stash();assertSynced('mcp');return {title:getTitle(),tags:tags(),fields:structuredClone(data.documents.mcp?.fields||{}),content:data.documents.mcp?.content||''};},

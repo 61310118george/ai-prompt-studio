@@ -17,7 +17,26 @@ def profile_fields(kind, major='', minor=''):
     if kind == 'mcp':
         return catalog['mcp']
     profiles = catalog['profiles']
-    key = f'{major}/{minor}' if minor else major
-    if key not in profiles or kind not in profiles[key]:
+    if kind not in profiles['']:
         raise ValueError('文件分類不正確，請重新選擇標籤。')
-    return profiles[key][kind]
+    keys = ['']
+    if major:
+        if major not in profiles:
+            raise ValueError('文件分類不正確，請重新選擇標籤。')
+        keys.append(major)
+    if minor:
+        leaf = f'{major}/{minor}'
+        if leaf not in profiles:
+            raise ValueError('文件分類不正確，請重新選擇標籤。')
+        keys.append(leaf)
+    merged = []
+    positions = {}
+    for key in keys:
+        for field in profiles[key].get(kind, []):
+            field = dict(field)
+            if field['id'] in positions:
+                merged[positions[field['id']]].update(field)
+            else:
+                positions[field['id']] = len(merged)
+                merged.append(field)
+    return merged

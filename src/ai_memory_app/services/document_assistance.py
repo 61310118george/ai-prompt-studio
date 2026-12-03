@@ -21,7 +21,9 @@ def context(request):
     if not isinstance(request, dict) or request.get('consent') is not True:
         raise ValueError('請先確認傳送資料。')
     result = {key: bounded_text(request.get(key, ''), size) for key, size in
-              {'title': 100, 'tags': 500, 'document_type': 20, 'field_id': 40, 'content': 20000, 'guidance': 2000, 'mode': 20}.items()}
+              {'title': 100, 'tags': 500, 'document_type': 20, 'field_id': 40,
+               'content': 20000, 'guidance': 2000, 'project_context': 6000,
+               'mode': 20}.items()}
     if not result['title'].strip() or result['document_type'] not in FIELDS or result['mode'] not in {'revise', 'write'}:
         raise ValueError('請填寫標題並選擇文件類型。')
     if request.get('schema_version') == 2:

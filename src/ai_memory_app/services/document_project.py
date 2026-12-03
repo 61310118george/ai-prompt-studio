@@ -45,6 +45,13 @@ def validate_document_state(value):
         raise ValueError('分類格式不正確。')
     if any(not isinstance(tag, str) for tag in value.get('minors', [])):
         raise ValueError('分類格式不正確。')
+    if value.get('creation', '') not in {'', 'project', 'document', 'mcp'}:
+        raise ValueError('建立方式不正確。')
+    common = value.get('common', {})
+    if not isinstance(common, dict) or set(common) - {'purpose', 'audience', 'status', 'resources'}:
+        raise ValueError('專案基本資料格式不正確。')
+    if any(not isinstance(text, str) or len(text) > 2000 for text in common.values()):
+        raise ValueError('專案基本資料超過長度限制。')
     topic_drafts = value.get('topicDrafts', {})
     if not isinstance(topic_drafts, dict) or len(topic_drafts) > 20:
         raise ValueError('分類草稿格式不正確。')
@@ -82,7 +89,7 @@ def skill_name(content):
 
 def project_files(documents):
     if not isinstance(documents, dict) or set(documents) != TYPES:
-        raise ValueError('請完成核心文件、AI 記憶及技能 Skill 三份文件。')
+        raise ValueError('請完成核心指引、專案背景及技能 Skill 三份文件。')
     texts = {key: validate_text(value) for key, value in documents.items()}
     if any(not text.strip() for text in texts.values()):
         raise ValueError('三份文件皆須有內容，才可輸出專案。')

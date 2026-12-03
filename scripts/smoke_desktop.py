@@ -120,7 +120,8 @@ def main():
             broken_ui = db.parent / 'broken-ui'
             shutil.copytree(ui_root, broken_ui, ignore=shutil.ignore_patterns('app.js'))
             ui_root = broken_ui
-        window = webview.create_window("Prompt Studio isolated smoke test", str(ui_root / "index.html"), js_api=api, width=1440, height=1000)
+        # Exercise near the supported minimum width so fixed-column regressions surface.
+        window = webview.create_window("Prompt Studio isolated smoke test", str(ui_root / "index.html"), js_api=api, width=980, height=900)
         api.attach_window(window)
 
         def exercise():
@@ -164,6 +165,11 @@ def main():
                   const waitFor = async (condition) => { for(let i=0;i<200;i++){if(await condition()) return; await new Promise(r=>setTimeout(r,50));} throw Error('Timed out waiting for UI'); };
                   let stage='initial load';
                   const set = (id, value) => {const input=document.getElementById(id);input.value=value;input.dispatchEvent(new Event('input',{bubbles:true}));};
+                  const assertNoPageOverflow = label => {
+                    const root=document.documentElement,active=document.querySelector('.page.active');
+                    if(root.scrollWidth>root.clientWidth+1)throw Error(`${label} horizontal overflow ${root.scrollWidth}/${root.clientWidth}`);
+                    if(active){const rect=active.getBoundingClientRect();if(rect.left<-1||rect.right>innerWidth+1)throw Error(`${label} active page outside viewport`);}
+                  };
                   const dragCard = async (card, targetGroup, pointerId) => {
                     const from=card.getBoundingClientRect();
                     card.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerId,pointerType:'mouse',button:0,clientX:from.left+24,clientY:from.top+24}));
@@ -185,8 +191,16 @@ def main():
                     await waitFor(()=>document.querySelector('[data-template-card="develop-feature"]'));
                     await waitFor(()=>document.getElementById('developerForm'));
                     await waitFor(()=>document.getElementById('startupStatus').hidden);
+                    assertNoPageOverflow('prompt initial');
+                    const infoLabel=document.querySelector('.document-info-label');
+                    if(!infoLabel||infoLabel.getBoundingClientRect().height>32||getComputedStyle(infoLabel).whiteSpace!=='nowrap')throw Error('Document explanation label wrapped or missing');
+                    const explanationHeading=document.getElementById('documentPositioningTitle'),labelBox=infoLabel.getBoundingClientRect(),headingBox=explanationHeading.getBoundingClientRect();
+                    if(labelBox.bottom>headingBox.top+1)throw Error('Document explanation label overlaps heading');
+                    for(const card of document.querySelectorAll('.document-positioning-grid article')){
+                      if(card.scrollWidth>card.clientWidth+1)throw Error('Document explanation card content overflow');
+                    }
                     if(document.querySelectorAll('#navList .nav-button').length!==3)throw Error('Default navigation should contain three entries');
-                    if(document.getElementById('documentType-mcp')||document.querySelectorAll('[name="documentType"]').length!==4)throw Error('MCP entry exposed before unlock');
+                    if(document.getElementById('creationType-mcp')||document.querySelectorAll('[name="documentType"]').length!==3)throw Error('MCP entry exposed before unlock');
                     if(!document.querySelector('.usage-guide').hidden)throw Error('Whole-prompt AI exposed before unlock');
                     if(!document.querySelector('.workspace-tabs').hidden||!document.querySelector('.social-settings').hidden)throw Error('Developer features exposed before unlock');
                     if((await window.pywebview.api.get_social_settings()).ok)throw Error('Backend social access should be blocked');
@@ -202,10 +216,11 @@ def main():
                     document.getElementById('developerVersionTrigger').click();
                     set('developerPassword','5830485');document.getElementById('developerSubmit').click();
                     await waitFor(()=>document.querySelector('#navList [data-page="health"]'));
-                    await waitFor(()=>document.getElementById('documentType-mcp'));
+                    await waitFor(()=>document.getElementById('creationType-mcp'));
                     if(document.querySelector('.usage-guide').hidden)throw Error('Developer usage guide missing');
                     if(document.querySelector('.workspace-tabs').hidden||document.querySelector('.social-settings').hidden)throw Error('Developer features missing after unlock');
                     document.querySelector('[data-page="prompts"]').click();
+                    assertNoPageOverflow('developer prompt workspace');
                     if(document.getElementById('promptProject'))throw Error('Duplicate project path row should be removed');
                     if(document.getElementById('promptVersion')||document.getElementById('promptVersions'))throw Error('Version history UI should be removed');
                     if(!document.getElementById('promptImportLocal')||!document.getElementById('promptExport').closest('.prompt-actions'))throw Error('Native import/export actions missing');
@@ -215,7 +230,7 @@ def main():
                     if([...document.querySelectorAll('#usageTool option')].map(item=>item.value).join(',')!=='codex,claude')throw Error('Only Codex and Claude should be available');
                     if(document.getElementById('promptTags'))throw Error('Legacy free-text tags field should stay removed');
                     if(document.querySelectorAll('#promptTagOptions input').length)throw Error('Subtopics should start empty');
-                    if(document.getElementById('documentType-core').disabled||!document.getElementById('documentFormArea').hidden||!document.getElementById('documentEditor').hidden)throw Error('Type must be available first');
+                    if(document.getElementById('documentType-core').disabled||!document.getElementById('documentTypeTabs').hidden||!document.getElementById('documentFormArea').hidden||!document.getElementById('documentEditor').hidden)throw Error('Creation type must be selected first');
                     if(!(document.querySelector('.document-type-tabs').compareDocumentPosition(document.getElementById('documentTopics'))&Node.DOCUMENT_POSITION_FOLLOWING)||!(document.getElementById('promptTagOptions').compareDocumentPosition(document.getElementById('promptTitle'))&Node.DOCUMENT_POSITION_FOLLOWING))throw Error('Expected type, tags, title order');
                     if(!(document.getElementById('promptCategory').compareDocumentPosition(document.getElementById('documentTopics'))&Node.DOCUMENT_POSITION_FOLLOWING)||!(document.getElementById('promptTitle').compareDocumentPosition(document.getElementById('documentAiWrite'))&Node.DOCUMENT_POSITION_FOLLOWING))throw Error('Group or writing action order incorrect');
                     const category=document.getElementById('promptCategory');
@@ -226,13 +241,13 @@ def main():
                     if(document.querySelector('.prompt-content-heading label').textContent.trim()!=='預覽提示詞')throw Error('Prompt preview label is incorrect');
                     if(document.getElementById('promptContent').tagName!=='PRE'||document.getElementById('promptContent').contentEditable==='false')throw Error('Markdown preview should stay directly editable');
                     if(!document.getElementById('promptBuild').disabled||document.getElementById('promptBuild').textContent.trim()!=='建立提示詞')throw Error('Create prompt should start disabled');
-                    if(document.querySelectorAll('[name="documentType"]').length!==5||!document.getElementById('documentType-mcp'))throw Error('Developer MCP entry missing');
-                    document.getElementById('documentType-mcp').click();
+                    if(document.querySelectorAll('[name="documentType"]').length!==3||!document.getElementById('creationType-mcp'))throw Error('Developer MCP entry missing');
+                    document.getElementById('creationType-mcp').click();
                     set('promptTitle','社群資料 MCP');
                     if(document.querySelectorAll('[data-document-field]').length!==9||!document.getElementById('question-tools').textContent.includes('輸入什麼'))throw Error('MCP guided fields missing');
                     if(document.getElementById('promptBuild').textContent.trim()!=='建立 MCP 藍圖'||document.getElementById('promptExport').textContent.trim()!=='輸出 MCP 專案'||document.getElementById('promptContentLabel').textContent.trim()!=='預覽 MCP 規格')throw Error('MCP actions or preview label incorrect');
                     set('promptTitle','');
-                    document.getElementById('documentType-memory').click();
+                    document.getElementById('creationType-document').click();document.getElementById('documentType-memory').click();
                     if(document.getElementById('documentFormArea').hidden||!document.getElementById('documentFields').hidden)throw Error('Tags and title should appear before form');
                     document.querySelector('#documentTopics input[value="其他"]').click();
                     if(document.querySelectorAll('#promptTagOptions input').length)throw Error('Other should have no subtopics');
@@ -364,6 +379,7 @@ def main():
                     const restored=await window.pywebview.api.restore_change(apply.data.change_id);
                     if(!restored.ok)throw Error(restored.error);
                     document.querySelector('[data-page="projects"]').click();
+                    assertNoPageOverflow('project overview');
                     document.querySelector('[data-preview-file="AGENTS.md"]').click();
                     await waitFor(()=>!document.getElementById('editFileButton').disabled);
                     document.getElementById('editFileButton').click();
@@ -377,11 +393,13 @@ def main():
                     document.getElementById('editorClose').click();
                     await waitFor(()=>!document.getElementById('fileEditor').open);
                     document.querySelector('[data-page="health"]').click();
+                    assertNoPageOverflow('health overview');
                     await waitFor(()=>document.querySelector('[data-health-file="notes.md"]'));
                     document.querySelector('[data-health-file="notes.md"]').click();
                     await waitFor(()=>document.querySelector('.health-line.flagged.error'));
                     if(document.documentElement.scrollWidth>innerWidth+1)throw Error('Desktop overflow');
                     document.querySelector('[data-page="settings"]').click();
+                    assertNoPageOverflow('settings');
                     if(document.getElementById('sourceList')||document.getElementById('futureList'))throw Error('Removed settings sections still exist');
                     set('cloudKey','AQ.'+'a'.repeat(35));document.getElementById('cloudSave').click();
                     await waitFor(()=>document.getElementById('cloudStatus').textContent.includes('已連結'));
@@ -466,7 +484,7 @@ def main():
                     set('developerPassword','5830485');document.getElementById('developerSubmit').click();
                     await waitFor(()=>document.querySelector('#navList [data-page="health"]'));
                     document.getElementById('developerLock').click();await waitFor(()=>!document.querySelector('#navList [data-page="health"]'));
-                    if(document.getElementById('documentType-mcp'))throw Error('MCP entry remained visible after lock');
+                    if(document.getElementById('creationType-mcp'))throw Error('MCP entry remained visible after lock');
                     if((await window.pywebview.api.preview_mcp_project({title:'MCP',content:'# MCP',fields:{purpose:'x',tools:'x',connection:'stdio',security:'x',verification:'x'}})).ok)throw Error('Locked MCP backend access allowed');
                     document.querySelector('[data-page="projects"]').click();document.getElementById('refreshProjectsButton').click();
                     await waitFor(()=>!document.getElementById('refreshProjectsButton').disabled);
@@ -480,7 +498,7 @@ def main():
                     await waitFor(()=>document.getElementById('cloudStatus').textContent.includes('已連結'));
                     document.querySelector('[data-page="prompts"]').click();
                     document.getElementById('promptClear').click();set('promptTitle','項目優化測試');
-                    document.getElementById('documentType-memory').click();
+                    document.getElementById('creationType-document').click();document.getElementById('documentType-memory').click();
                     set('documentField-role','測試背景');set('documentField-task','保留對象內容');
                     document.getElementById('promptBuild').click();
                     await waitFor(()=>!document.getElementById('promptStructurePanel').hidden);
@@ -515,8 +533,10 @@ def main():
                     if(!document.querySelector('[data-group-name="未分類"]'))throw Error('General group did not preserve templates');
                     stage='document project wizard';
                     document.getElementById('promptClear').click();set('promptTitle','三份文件測試');
-                    document.getElementById('documentType-project').click();
-                    if(document.querySelectorAll('[data-field-ai]').length!==6)throw Error('Field AI buttons missing');
+                    document.getElementById('creationType-project').click();
+                    assertNoPageOverflow('complete project form');
+                    if(document.querySelectorAll('[data-project-field]').length!==4||document.querySelectorAll('[data-field-ai]').length!==7)throw Error(`Project intake or field AI buttons missing (${document.querySelectorAll('[data-project-field]').length}/${document.querySelectorAll('[data-field-ai]').length})`);
+                    set('projectIntake-purpose','建立可重用的三份 AI 協作文件');
                     if(!document.querySelector('[data-field-ai="role"]').disabled)throw Error('Empty correction should be disabled');
                     set('documentField-role','協助我整理需求');
                     stage='correction understanding';
@@ -575,7 +595,7 @@ def main():
                     document.getElementById('promptClear').click();
                     await waitFor(()=>document.getElementById('promptTitle').value==='');
                     document.getElementById('chooseRootButton').click();
-                    await waitFor(()=>document.getElementById('documentType-project').checked);
+                    await waitFor(()=>document.getElementById('creationType-project').checked);
                     if(!document.getElementById('documentField-ideas').value.includes('未授權'))throw Error('Project draft restore lost fields');
                     document.getElementById('promptExport').click();
                     await waitFor(()=>document.getElementById('toast').textContent.includes('已輸出專案'));

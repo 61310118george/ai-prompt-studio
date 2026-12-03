@@ -14,7 +14,16 @@ export async function mountPromptWorkspace({ bridge, state, escapeHtml: esc, rep
   configureDocumentProfiles(profiles.data);
   const root = document.querySelector('#page-prompts');
   root.innerHTML = `
-    <div class="page-intro"><div><h2>提示詞工作台</h2><p>套用範本或自行撰寫；儲存後會直接進入範本庫，可依群組拖曳整理。</p></div><span class="agent-chip">預設離線 · AI 分析需確認</span></div>
+    <div class="page-intro"><div><h2>提示詞工作台</h2><p>建立完整專案、單份 AI 協作文件，或整理可重用的提示詞範本。</p></div><span class="agent-chip">預設離線 · AI 分析需確認</span></div>
+    <section class="document-positioning" aria-labelledby="documentPositioningTitle">
+      <div class="document-positioning-heading"><span class="document-info-label">使用前先看</span><h3 id="documentPositioningTitle">三種文件負責不同事情</h3><p>不再用「角色／任務／想法」硬套所有文件；先依文件用途決定骨架，再由主題標籤調整問題。</p></div>
+      <div class="document-positioning-grid">
+        <article><strong>核心指引 · AGENTS.md</strong><span>每次工作都要遵守的專案範圍、固定規則、確認邊界與驗收方式。</span></article>
+        <article><strong>專案背景 · CONTEXT.md</strong><span>已確認事實、進度、決策、偏好與來源。需由核心指引引用或主動提供，不是系統自動記憶。</span></article>
+        <article><strong>技能 · SKILL.md</strong><span>可重複使用的流程，包含觸發時機、輸入資源、步驟、輸出、例外與驗收。</span></article>
+      </div>
+      <details><summary>模板與 AI 如何一起運作？</summary><p>App 先套用可測試的通用文件骨架，再用標籤加入網頁、遊戲、App、企劃或行銷的主題問題。AI 只負責依標題與已填資料提出條件式追問並整理回答，不會把範例當成事實。開發者可在 <code>resources/ai_prompts/document-builder.md</code> 直接檢查及調整 AI 指令。</p></details>
+    </section>
     <div class="prompt-layout">
       <section class="panel prompt-library"><div class="panel-heading library-panel-heading"><h3>提示詞範本庫</h3><button class="button secondary compact-button" id="promptGroupAdd">新增群組</button></div><div class="prompt-library-body template-library">
         <p class="library-help">按住卡片可跨群組或調整順序，拖移時會即時預覽位置。</p>
@@ -22,7 +31,7 @@ export async function mountPromptWorkspace({ bridge, state, escapeHtml: esc, rep
         <div id="templateGroups" class="template-groups"></div>
       </div>
       </section>
-      <section class="panel"><div class="panel-heading prompt-editor-heading"><h3>提示詞編輯</h3><div class="prompt-file-actions"><button class="button secondary compact-button" id="promptImportLocal" type="button">匯入本機提示詞</button></div></div>
+      <section class="panel"><div class="panel-heading prompt-editor-heading"><h3>文件建立與提示詞編輯</h3><div class="prompt-file-actions"><button class="button secondary compact-button" id="promptImportLocal" type="button">匯入本機提示詞</button></div></div>
         <div class="prompt-fields"><div id="documentBuilder"></div>
         <label id="promptTitleField">標題<input id="promptTitle" maxlength="20" placeholder="例如：產品需求審查"></label>
         <div id="documentEditor" hidden>

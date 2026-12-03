@@ -6,12 +6,14 @@ import subprocess
 import pytest
 
 from ai_memory_app.services.document_profiles import load_document_profiles, profile_fields
+from ai_memory_app.services.document_ai_prompts import PROMPT_RESOURCE, load_document_ai_prompts
 from ai_memory_app.services.document_assistance import context
 from ai_memory_app.services.document_project import validate_document_state
 
 
 def test_catalog_covers_all_topics_and_document_specific_sections():
     catalog = load_document_profiles()
+    assert {field['id'] for field in catalog['project_intake']} == {'purpose', 'audience', 'status', 'resources'}
     assert {field['id'] for field in catalog['mcp']} == {
         'purpose', 'host', 'tools', 'resources', 'prompts', 'connection',
         'dependencies', 'security', 'verification'}
@@ -22,7 +24,8 @@ def test_catalog_covers_all_topics_and_document_specific_sections():
         section_sets = []
         for kind, fields in variants.items():
             assert len({f['id'] for f in fields}) == len(fields)
-            assert {f['group'] for f in fields} == {'角色／場景', '任務／動作', '想法'}
+            assert all(f['group'] == f['section'] for f in fields)
+            assert not ({'角色／場景', '任務／動作', '想法'} & {f['group'] for f in fields})
             assert all(f['question'] and f['example'] and f['section'] for f in fields)
             section_sets.append(tuple(dict.fromkeys(f['section'] for f in fields)))
         assert len(set(section_sets)) == 3
@@ -33,6 +36,16 @@ def test_catalog_covers_all_topics_and_document_specific_sections():
         assert len(set(questions)) == 8
     assert 'CTA' in str(leaves['推廣行銷/撰寫文案'])
     assert '競品' in str(leaves['推廣行銷/分析市場'])
+    assert {'commands'} <= {field['id'] for field in profile_fields('core', '開發程式', '寫網頁')}
+    assert {'use_cases', 'compatibility'} <= {field['id'] for field in profile_fields('skill', '開發程式', '寫網頁')}
+
+
+def test_document_ai_instructions_are_in_one_developer_editable_markdown_file():
+    prompts = load_document_ai_prompts()
+    assert set(prompts) == {'draft_document_field', 'clarify_document', 'compose_document'}
+    assert 'project_context' in prompts['clarify_document']
+    assert '角色、任務、想法' in prompts['clarify_document']
+    assert PROMPT_RESOURCE.endswith('.md')
 
 
 def test_profiles_are_server_owned_and_category_is_validated():
@@ -40,6 +53,7 @@ def test_profiles_are_server_owned_and_category_is_validated():
                    schema_version=2, major='開發程式', minor='寫網頁', field_spec=[{'id':'injected'}])
     result = context(request)
     assert result['field_spec'] == profile_fields('skill', '開發程式', '寫網頁')
+    assert result['project_context'] == ''
     with pytest.raises(ValueError):
         context({**request, 'minor':'撰寫文案'})
 

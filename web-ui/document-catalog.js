@@ -1,4 +1,5 @@
-export const DOCUMENT_TYPES = {core:'核心文件', memory:'AI 記憶', skill:'技能 Skill', project:'專案', mcp:'MCP'};
+export const DOCUMENT_TYPES = {project:'建立完整專案', core:'核心指引', memory:'專案背景', skill:'技能 Skill', mcp:'MCP'};
+export const CREATION_TYPES = {project:'建立完整專案', document:'提示詞文件'};
 export const TOPICS = {
   '開發程式':['寫網頁','開發遊戲','開發 app'],
   '撰寫企劃':['撰寫文案','專案企劃'],
@@ -40,18 +41,26 @@ export const LEGACY_FIELDS = {
 
 let catalog=null;
 export function configureDocumentProfiles(value) {
-  if(value?.version!==2||!value.profiles?.['']?.core||!Array.isArray(value.mcp))throw Error('文件題庫格式不正確');
+  if(value?.version!==2||!value.profiles?.['']?.core||!Array.isArray(value.project_intake)||!Array.isArray(value.mcp))throw Error('文件題庫格式不正確');
   catalog=value;
 }
 export function profileKey(major='', minors=[]) { return minors[0]?`${major}/${minors[0]}`:major; }
 export function documentProfile(type,major='',minors=[]) {
   if(!catalog)throw Error('文件題庫尚未載入');
   if(type==='mcp')return catalog.mcp;
-  const fields=catalog.profiles[profileKey(major,minors)]?.[type];
-  if(!fields)throw Error('找不到對應文件分類');
-  return fields;
+  const keys=[''];
+  if(major){if(!catalog.profiles[major])throw Error('找不到對應文件分類');keys.push(major);}
+  if(minors[0]){const leaf=`${major}/${minors[0]}`;if(!catalog.profiles[leaf])throw Error('找不到對應文件分類');keys.push(leaf);}
+  const merged=[],positions=new Map();
+  keys.forEach(key=>(catalog.profiles[key]?.[type]||[]).forEach(field=>{
+    if(positions.has(field.id))Object.assign(merged[positions.get(field.id)],field);
+    else {positions.set(field.id,merged.length);merged.push({...field});}
+  }));
+  if(!merged.length)throw Error('找不到對應文件分類');
+  return merged;
 }
 export function profileNote(type) { return catalog?.notes?.[type]||''; }
+export function projectIntake() { return catalog?.project_intake||[]; }
 export function fieldsFor(type, fields={},major='',minors=[]) {
   const schema=documentProfile(type,major,minors), ids=new Set(schema.map(field=>field.id));
   return [...schema,...(LEGACY_FIELDS[type]||[]).filter(field=>!ids.has(field.id)&&fields[field.id]?.trim())

@@ -19,7 +19,7 @@ const ICONS = {
 
 const NAV_ITEMS = [
   { id: "prompts", label: "提示詞工作台", icon: ICONS.programming },
-  { id: "projects", label: "專案", icon: ICONS.projects },
+  { id: "projects", label: "專案總覽", icon: ICONS.projects },
   { id: "health", label: "記憶健檢", icon: ICONS.health },
   { id: "settings", label: "設定", icon: ICONS.settings },
 ];
