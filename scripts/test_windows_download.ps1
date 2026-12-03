@@ -36,7 +36,10 @@ try {
     }
     $Result = Get-Content $Report -Raw | ConvertFrom-Json
     if (-not $Result.passed) { throw "Native-window validation failed: $($Result.error)" }
-    Write-Host "Downloaded ZIP with ZoneId=3: native window and document tabs passed."
+    if (-not $Result.topic_gate -or -not $Result.project_intake_layout) {
+        throw "Downloaded application did not validate the topic gate and project intake layout."
+    }
+    Write-Host "Downloaded ZIP with ZoneId=3: native window, topic gate, and project intake layout passed."
 } finally {
     $env:AI_PROMPT_STUDIO_DATA_DIR = $PreviousDataDir
     Remove-Item $TestRoot -Recurse -Force -ErrorAction SilentlyContinue

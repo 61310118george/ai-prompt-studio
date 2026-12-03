@@ -6,7 +6,7 @@ import zlib
 
 import pytest
 
-from ai_memory_app.app import check_document_ai
+from ai_memory_app.app import check_document_ai, check_document_resources
 from ai_memory_app.services.desktop_api import DesktopApi
 
 
@@ -23,6 +23,14 @@ def test_packaged_ai_check_is_offline(monkeypatch):
     monkeypatch.setattr('urllib.request.OpenerDirector.open', forbid)
     monkeypatch.setattr('ai_memory_app.services.credential_store.LocalCredentialStore.load', forbid)
     assert check_document_ai() == 8
+
+
+def test_packaged_document_resources_cover_topic_flow_and_intake_explanations():
+    assert check_document_resources() == {
+        'document_profiles': True,
+        'document_ai_prompts': True,
+        'topic_gate_ui': True,
+    }
 
 
 def test_corrupt_module_returns_restart_guidance():
