@@ -14,6 +14,8 @@ from ai_memory_app.services.document_project import validate_document_state
 def test_catalog_covers_all_topics_and_document_specific_sections():
     catalog = load_document_profiles()
     assert {field['id'] for field in catalog['project_intake']} == {'purpose', 'audience', 'status', 'resources'}
+    assert all(field['question'] and field['reason'] for field in catalog['project_intake'])
+    assert all('為什麼' not in field['question'] for field in catalog['project_intake'])
     assert {field['id'] for field in catalog['mcp']} == {
         'purpose', 'host', 'tools', 'resources', 'prompts', 'connection',
         'dependencies', 'security', 'verification'}

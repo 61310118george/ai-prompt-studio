@@ -7,16 +7,23 @@ export function mountDocumentBuilder({root, bridge, esc, getTitle, getContent, s
   host.innerHTML=`<fieldset id="documentCreationTabs" class="document-type-tabs creation-type-tabs" aria-label="建立方式"></fieldset>
     <fieldset id="documentTypeTabs" class="document-type-tabs document-subtype-tabs" aria-label="提示詞文件類型" hidden></fieldset>
     <p id="documentPurpose" class="document-purpose" hidden></p>
-    <div id="documentFormArea" hidden><section id="projectIntake" class="project-intake" hidden><div class="document-section-heading"><div><h4>專案基本資料</h4><p>這些共用資料會提供給 AI 避免重複提問；仍會依三種文件用途分別整理，不會整段複製。</p></div></div><div id="projectIntakeFields" class="project-intake-grid"></div></section>
-    <fieldset class="prompt-tag-field"><legend>主題標籤（各選一項，非必填）</legend><p class="field-help">文件類型決定固定骨架；標籤只調整問題用語與追加主題內容。</p><div id="documentTopics" class="prompt-tag-options"></div><div id="promptTagOptions" class="prompt-tag-options document-subtopics"></div></fieldset>
-    <button type="button" class="button secondary document-write-button" id="documentAiWrite" disabled>AI 輔助撰寫</button><p id="documentAiMessage" role="status"></p>
-    <nav id="documentSteps" class="document-steps" aria-label="專案文件進度" hidden></nav>
-    <div id="documentFields" class="document-fields"></div>
-    <div id="documentStepActions" class="inline-actions" hidden><button type="button" class="button secondary" id="documentPrevious">上一步</button><button type="button" class="button primary" id="documentNext">完成並繼續</button></div>
+    <div id="documentFormArea" hidden>
+    <fieldset class="prompt-tag-field" aria-describedby="documentTopicHelp documentTopicHint"><legend>1. 先選主題與標籤</legend><p class="field-help" id="documentTopicHelp">選擇完成後，App 才會顯示符合情境的問題；「其他」會使用通用題庫。</p>
+      <div class="document-topic-choice"><strong>主題</strong><div id="documentTopics" class="prompt-tag-options"></div></div>
+      <div id="documentSubtopicGroup" class="document-topic-choice document-subtopics" hidden><strong>標籤</strong><div id="promptTagOptions" class="prompt-tag-options"></div></div>
+      <p id="documentTopicHint" class="document-topic-hint" role="status">請先選擇一個主題。</p>
+    </fieldset>
+    <div id="documentQuestionArea" hidden>
+      <div class="document-section-heading document-answer-heading"><div><h4>2. 填寫內容</h4><p>以下問題已依文件用途、主題與標籤調整；不知道的內容可以填「待確認」。</p></div></div>
+      <section id="projectIntake" class="project-intake" hidden><div class="document-section-heading"><div><h4>三份文件共用資訊</h4><p>完整專案會輸出三種文件。這四題只問一次，用來讓核心指引、專案背景與 Skill 對齊同一個目標，不會原封不動複製到每份文件。</p></div></div><div id="projectIntakeFields" class="project-intake-grid"></div></section>
+      <button type="button" class="button secondary document-write-button" id="documentAiWrite" disabled>AI 輔助撰寫</button><p id="documentAiMessage" role="status"></p>
+      <nav id="documentSteps" class="document-steps" aria-label="專案文件進度" hidden></nav>
+      <div id="documentFields" class="document-fields"></div>
+      <div id="documentStepActions" class="inline-actions" hidden><button type="button" class="button secondary" id="documentPrevious">上一步</button><button type="button" class="button primary" id="documentNext">完成並繼續</button></div>
+    </div>
     </div>`;
   const $=id=>host.querySelector(`#${id}`), stages=['core','memory','skill'], singleTypes=new Set(stages);
-  $('documentAiWrite').before(root.querySelector('#promptTitleField'));
-  $('documentFormArea').prepend(root.querySelector('#promptCategory').closest('label'));
+  $('projectIntake').before(root.querySelector('#promptTitleField'));
   const empty=()=>({schemaVersion:2,creation:'',mode:'',active:'core',major:'',minors:[],common:{},documents:{},topicDrafts:{},skillName:'project-workflow'});
   let data=empty(), revision=0, catalog=[], aiBusy=false;
   const creation=()=>data.mode==='project'?'project':data.mode==='mcp'?'mcp':singleTypes.has(data.mode)||data.creation==='document'?'document':'';
@@ -30,6 +37,7 @@ export function mountDocumentBuilder({root, bridge, esc, getTitle, getContent, s
       throw Error(`「${DOCUMENT_TYPES[key]}」表單已變更，請先更新預覽，再輸出。`);
   };
   const tags=()=>data.major?[data.major,...data.minors.map(minor=>`${data.major}/${minor}`)].join(','):'';
+  const topicReady=()=>Boolean(data.major&&(!(TOPICS[data.major]||[]).length||data.minors.length));
   const projectContext=()=>projectIntake().map(field=>[field.label,(data.common||{})[field.id]?.trim()]).filter(([,value])=>value).map(([label,value])=>`${label}：${value}`).join('\n');
   const gate=()=>{
     const hasTitle=Boolean(getTitle().trim());
@@ -39,18 +47,23 @@ export function mountDocumentBuilder({root, bridge, esc, getTitle, getContent, s
     $('documentFormArea').hidden=!data.mode;
     $('documentPurpose').hidden=!creation();
     $('documentPurpose').textContent=profileNote(data.mode||creation());
+    const readyForQuestions=topicReady();
+    $('documentQuestionArea').hidden=!readyForQuestions;
+    $('documentSubtopicGroup').hidden=!data.major||!(TOPICS[data.major]||[]).length;
+    $('documentTopicHint').classList.toggle('is-ready',readyForQuestions);
+    $('documentTopicHint').textContent=!data.major?'請先選擇一個主題。':!readyForQuestions?'請再選擇一個具體標籤，完成後才會顯示問題。':`已套用「${data.minors[0]||data.major}」題庫，可以開始填寫。`;
     $('projectIntake').hidden=data.mode!=='project';
-    $('documentFields').hidden=!hasTitle;
-    $('documentSteps').hidden=!hasTitle||data.mode!=='project';
-    $('documentStepActions').hidden=!hasTitle||data.mode!=='project';
-    root.querySelector('#documentEditor').hidden=!hasTitle||!data.mode;
-    $('documentAiWrite').disabled=aiBusy||!hasTitle||!data.mode;
+    $('documentFields').hidden=!hasTitle||!readyForQuestions;
+    $('documentSteps').hidden=!hasTitle||!readyForQuestions||data.mode!=='project';
+    $('documentStepActions').hidden=!hasTitle||!readyForQuestions||data.mode!=='project';
+    root.querySelector('#documentEditor').hidden=!hasTitle||!data.mode||!readyForQuestions;
+    $('documentAiWrite').disabled=aiBusy||!hasTitle||!data.mode||!readyForQuestions;
     host.querySelectorAll('[data-field-ai]').forEach(button=>{button.disabled=aiBusy||!doc().fields[button.dataset.fieldAi]?.trim();});
   };
   const notify=()=>{revision++;gate();onChange();};
   const renderProjectIntake=()=>{
     data.common ||= {};
-    $('projectIntakeFields').innerHTML=projectIntake().map(field=>`<div class="document-field"><label for="projectIntake-${field.id}">${esc(field.label)}${field.required?'（必填）':''}</label><p class="document-question" id="projectQuestion-${field.id}">${esc(field.question)}</p><textarea id="projectIntake-${field.id}" data-project-field="${field.id}" rows="2" maxlength="${field.maxLength||2000}" aria-describedby="projectQuestion-${field.id}" placeholder="請填寫已確認內容；未知可留白。"></textarea></div>`).join('');
+    $('projectIntakeFields').innerHTML=projectIntake().map(field=>`<div class="document-field project-intake-field"><label for="projectIntake-${field.id}">${esc(field.label)}${field.required?'（必填）':''}</label><p class="document-question" id="projectQuestion-${field.id}">${esc(field.question)}</p><p class="project-intake-reason" id="projectReason-${field.id}"><strong>為什麼要問：</strong>${esc(field.reason||'讓三份文件使用一致的已確認資料。')}</p><textarea id="projectIntake-${field.id}" data-project-field="${field.id}" rows="3" maxlength="${field.maxLength||2000}" aria-describedby="projectQuestion-${field.id} projectReason-${field.id}" placeholder="請填寫已確認內容；未知可留白。"></textarea></div>`).join('');
     $('projectIntakeFields').querySelectorAll('[data-project-field]').forEach(input=>{
       input.value=data.common[input.dataset.projectField]||'';
       input.oninput=()=>{data.common[input.dataset.projectField]=input.value;notify();};
@@ -110,7 +123,7 @@ export function mountDocumentBuilder({root, bridge, esc, getTitle, getContent, s
   function switchStage(next){stash();data.active=next;setContent(doc().content);renderFields();renderSteps();notify();}
   function build(){
     if(data.mode==='mcp'&&!isDeveloper())throw Error('此功能僅限開發人員，請先解鎖開發人員模式。');
-    if(!data.mode||!getTitle().trim())throw Error('請填寫標題並選擇建立類型。');
+    if(!data.mode||!topicReady()||!getTitle().trim())throw Error('請先選擇建立類型、主題與標籤，再填寫標題。');
     const next=compileDocument(active(),getTitle(),doc().fields,tags(),data.skillName);
     if(getContent().trim()&&getContent()!==next&&!window.confirm('用表單內容更新目前文件的 Markdown 預覽？其他文件不會變更。'))return false;
     // User-imported CSV templates are opt-in additions for the selected, qualified topic.
@@ -157,7 +170,7 @@ export function mountDocumentBuilder({root, bridge, esc, getTitle, getContent, s
   const error=document.createElement('p');error.id='documentBuilderError';error.setAttribute('role','alert');host.append(error);
   renderTypeTabs();renderTags();renderProjectIntake();gate();
   return {
-    build, gate, tags, active, assertSynced:()=>assertSynced(active()), isProject:()=>data.mode==='project', isMcp:()=>isDeveloper()&&data.mode==='mcp', ready:()=>Boolean(data.mode&&getTitle().trim()),
+    build, gate, tags, active, assertSynced:()=>assertSynced(active()), isProject:()=>data.mode==='project', isMcp:()=>isDeveloper()&&data.mode==='mcp', ready:()=>Boolean(data.mode&&topicReady()&&getTitle().trim()),
     setCatalog:items=>{catalog=items;},
     snapshot:()=>{stash();return structuredClone(data);},
     restore:(value,legacy=false)=>{
@@ -168,7 +181,7 @@ export function mountDocumentBuilder({root, bridge, esc, getTitle, getContent, s
       if(!DOCUMENT_TYPES[data.mode]||(data.mode==='mcp'&&!isDeveloper()))data.mode='';
       data.creation=data.mode==='project'?'project':data.mode==='mcp'?'mcp':singleTypes.has(data.mode)?'document':'';
       if(!stages.includes(data.active))data.active='core';
-      if(!TOPICS[data.major])data.major='';
+      if(!TOPICS[data.major])data.major=legacy&&data.mode?'其他':'';
       const previousTags=[data.major,...(data.minors||[]).map(minor=>`${data.major}/${minor}`)].filter(Boolean).join(',');
       data.minors=(data.minors||[]).filter(minor=>TOPICS[data.major]?.includes(minor)).slice(0,1);
       if(previousTags!==tags()||value?.schemaVersion!==2)Object.values(data.documents).forEach(item=>{delete item.builtFields;});

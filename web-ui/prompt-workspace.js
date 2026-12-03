@@ -16,7 +16,7 @@ export async function mountPromptWorkspace({ bridge, state, escapeHtml: esc, rep
   root.innerHTML = `
     <div class="page-intro"><div><h2>提示詞工作台</h2><p>建立完整專案、單份 AI 協作文件，或整理可重用的提示詞範本。</p></div><span class="agent-chip">預設離線 · AI 分析需確認</span></div>
     <section class="document-positioning" aria-labelledby="documentPositioningTitle">
-      <div class="document-positioning-heading"><span class="document-info-label">使用前先看</span><h3 id="documentPositioningTitle">三種文件負責不同事情</h3><p>不再用「角色／任務／想法」硬套所有文件；先依文件用途決定骨架，再由主題標籤調整問題。</p></div>
+      <div class="document-positioning-heading"><h3 id="documentPositioningTitle">三種文件負責不同事情</h3><p>不再用「角色／任務／想法」硬套所有文件；先依文件用途決定骨架，再由主題標籤調整問題。</p></div>
       <div class="document-positioning-grid">
         <article><strong>核心指引 · AGENTS.md</strong><span>每次工作都要遵守的專案範圍、固定規則、確認邊界與驗收方式。</span></article>
         <article><strong>專案背景 · CONTEXT.md</strong><span>已確認事實、進度、決策、偏好與來源。需由核心指引引用或主動提供，不是系統自動記憶。</span></article>
@@ -329,7 +329,7 @@ export async function mountPromptWorkspace({ bridge, state, escapeHtml: esc, rep
     await select(null);$('promptTitle').value=String(file.name||'匯入提示詞').slice(0,20);$('promptContent').value=file.content;
     const filename=String(file.filename||file.name).toLowerCase();
     const mode=filename==='agents.md'?'core':filename==='skill.md'?'skill':filename==='mcp-plan.md'&&isDeveloper()?'mcp':'memory';
-    builder.restore({mode,active:mode,major:'',minors:[],documents:{[mode]:{fields:{},content:file.content}}});
+    builder.restore({mode,active:mode,major:'其他',minors:[],documents:{[mode]:{fields:{},content:file.content}}});
     importedPrompt=true;updateBuilderAction();dirty();$('promptBuild').focus();toast(`已匯入 ${file.filename||file.name}；點擊「修正提示詞」可依 Markdown 項目編輯。`);
   }));
   $('promptExport').addEventListener('click',run(async()=>{

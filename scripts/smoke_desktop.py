@@ -192,10 +192,7 @@ def main():
                     await waitFor(()=>document.getElementById('developerForm'));
                     await waitFor(()=>document.getElementById('startupStatus').hidden);
                     assertNoPageOverflow('prompt initial');
-                    const infoLabel=document.querySelector('.document-info-label');
-                    if(!infoLabel||infoLabel.getBoundingClientRect().height>32||getComputedStyle(infoLabel).whiteSpace!=='nowrap')throw Error('Document explanation label wrapped or missing');
-                    const explanationHeading=document.getElementById('documentPositioningTitle'),labelBox=infoLabel.getBoundingClientRect(),headingBox=explanationHeading.getBoundingClientRect();
-                    if(labelBox.bottom>headingBox.top+1)throw Error('Document explanation label overlaps heading');
+                    if(document.querySelector('.document-info-label')||!document.getElementById('documentPositioningTitle'))throw Error('Redundant explanation label remained or heading is missing');
                     for(const card of document.querySelectorAll('.document-positioning-grid article')){
                       if(card.scrollWidth>card.clientWidth+1)throw Error('Document explanation card content overflow');
                     }
@@ -231,8 +228,8 @@ def main():
                     if(document.getElementById('promptTags'))throw Error('Legacy free-text tags field should stay removed');
                     if(document.querySelectorAll('#promptTagOptions input').length)throw Error('Subtopics should start empty');
                     if(document.getElementById('documentType-core').disabled||!document.getElementById('documentTypeTabs').hidden||!document.getElementById('documentFormArea').hidden||!document.getElementById('documentEditor').hidden)throw Error('Creation type must be selected first');
-                    if(!(document.querySelector('.document-type-tabs').compareDocumentPosition(document.getElementById('documentTopics'))&Node.DOCUMENT_POSITION_FOLLOWING)||!(document.getElementById('promptTagOptions').compareDocumentPosition(document.getElementById('promptTitle'))&Node.DOCUMENT_POSITION_FOLLOWING))throw Error('Expected type, tags, title order');
-                    if(!(document.getElementById('promptCategory').compareDocumentPosition(document.getElementById('documentTopics'))&Node.DOCUMENT_POSITION_FOLLOWING)||!(document.getElementById('promptTitle').compareDocumentPosition(document.getElementById('documentAiWrite'))&Node.DOCUMENT_POSITION_FOLLOWING))throw Error('Group or writing action order incorrect');
+                    if(!(document.querySelector('.document-type-tabs').compareDocumentPosition(document.getElementById('documentTopics'))&Node.DOCUMENT_POSITION_FOLLOWING)||!(document.getElementById('documentTopics').compareDocumentPosition(document.getElementById('promptTitle'))&Node.DOCUMENT_POSITION_FOLLOWING))throw Error('Expected type, topics, title order');
+                    if(!(document.getElementById('promptTitle').compareDocumentPosition(document.getElementById('documentFields'))&Node.DOCUMENT_POSITION_FOLLOWING)||!(document.getElementById('documentFields').compareDocumentPosition(document.getElementById('promptCategory'))&Node.DOCUMENT_POSITION_FOLLOWING))throw Error('Questions or library group order incorrect');
                     const category=document.getElementById('promptCategory');
                     if(category.tagName!=='SELECT'||category.value!==''||category.options[0].value!==''||!category.closest('label').textContent.includes('若要加入提示詞範本庫請選擇'))throw Error('Prompt group should be an optional library-group selector');
                     if(!document.querySelector('.prompt-actions + .usage-guide'))throw Error('Tool guidance should be the final editor block');
@@ -243,16 +240,21 @@ def main():
                     if(!document.getElementById('promptBuild').disabled||document.getElementById('promptBuild').textContent.trim()!=='建立提示詞')throw Error('Create prompt should start disabled');
                     if(document.querySelectorAll('[name="documentType"]').length!==3||!document.getElementById('creationType-mcp'))throw Error('Developer MCP entry missing');
                     document.getElementById('creationType-mcp').click();
+                    if(!document.getElementById('documentQuestionArea').hidden)throw Error('MCP questions appeared before a topic was selected');
+                    document.querySelector('#documentTopics input[value="其他"]').click();
+                    if(document.getElementById('documentQuestionArea').hidden)throw Error('Other topic should reveal MCP questions');
                     set('promptTitle','社群資料 MCP');
                     if(document.querySelectorAll('[data-document-field]').length!==9||!document.getElementById('question-tools').textContent.includes('輸入什麼'))throw Error('MCP guided fields missing');
                     if(document.getElementById('promptBuild').textContent.trim()!=='建立 MCP 藍圖'||document.getElementById('promptExport').textContent.trim()!=='輸出 MCP 專案'||document.getElementById('promptContentLabel').textContent.trim()!=='預覽 MCP 規格')throw Error('MCP actions or preview label incorrect');
                     set('promptTitle','');
                     document.getElementById('creationType-document').click();document.getElementById('documentType-memory').click();
-                    if(document.getElementById('documentFormArea').hidden||!document.getElementById('documentFields').hidden)throw Error('Tags and title should appear before form');
+                    if(document.getElementById('documentFormArea').hidden)throw Error('Topic selector should appear after choosing a document type');
                     document.querySelector('#documentTopics input[value="其他"]').click();
-                    if(document.querySelectorAll('#promptTagOptions input').length)throw Error('Other should have no subtopics');
+                    if(document.querySelectorAll('#promptTagOptions input').length||document.getElementById('documentQuestionArea').hidden||!document.getElementById('documentFields').hidden)throw Error('Other should reveal title but no subtopics or untitled fields');
                     document.querySelector('#documentTopics input[value="撰寫企劃"]').click();
+                    if(!document.getElementById('documentQuestionArea').hidden)throw Error('Questions appeared before a specific tag was selected');
                     document.querySelector('#promptTagOptions input[value="撰寫文案"]').click();
+                    if(document.getElementById('documentQuestionArea').hidden)throw Error('Selected topic and tag did not reveal questions');
                     document.querySelector('#promptTagOptions input[value="專案企劃"]').click();
                     if(document.querySelectorAll('#promptTagOptions input:checked').length!==1||document.querySelectorAll('#documentTopics input:checked').length!==1)throw Error('Topics must be single selection');
                     document.querySelector('#promptTagOptions input[value="撰寫文案"]').click();
@@ -499,6 +501,7 @@ def main():
                     document.querySelector('[data-page="prompts"]').click();
                     document.getElementById('promptClear').click();set('promptTitle','項目優化測試');
                     document.getElementById('creationType-document').click();document.getElementById('documentType-memory').click();
+                    document.querySelector('#documentTopics input[value="其他"]').click();
                     set('documentField-role','測試背景');set('documentField-task','保留對象內容');
                     document.getElementById('promptBuild').click();
                     await waitFor(()=>!document.getElementById('promptStructurePanel').hidden);
@@ -534,8 +537,16 @@ def main():
                     stage='document project wizard';
                     document.getElementById('promptClear').click();set('promptTitle','三份文件測試');
                     document.getElementById('creationType-project').click();
+                    if(!document.getElementById('documentQuestionArea').hidden||document.querySelectorAll('[data-project-field]').length!==4)throw Error('Project questions should exist but stay hidden before topic selection');
+                    document.querySelector('#documentTopics input[value="開發程式"]').click();
+                    if(!document.getElementById('documentQuestionArea').hidden)throw Error('Project questions appeared before a specific tag was selected');
+                    document.querySelector('#promptTagOptions input[value="開發 app"]').click();
                     assertNoPageOverflow('complete project form');
                     if(document.querySelectorAll('[data-project-field]').length!==4||document.querySelectorAll('[data-field-ai]').length!==7)throw Error(`Project intake or field AI buttons missing (${document.querySelectorAll('[data-project-field]').length}/${document.querySelectorAll('[data-field-ai]').length})`);
+                    const intakeCards=[...document.querySelectorAll('.project-intake-field')];
+                    if(intakeCards.length!==4||intakeCards.some(card=>!card.querySelector('.project-intake-reason')))throw Error('Project intake purpose explanations missing');
+                    const firstRowTop=intakeCards[0].getBoundingClientRect().top, secondRowTop=intakeCards[2].getBoundingClientRect().top;
+                    if(Math.abs(intakeCards[1].getBoundingClientRect().top-firstRowTop)>1||secondRowTop<=firstRowTop||Math.abs(intakeCards[3].getBoundingClientRect().top-secondRowTop)>1)throw Error('Project intake cards are not aligned in a 2x2 grid');
                     set('projectIntake-purpose','建立可重用的三份 AI 協作文件');
                     if(!document.querySelector('[data-field-ai="role"]').disabled)throw Error('Empty correction should be disabled');
                     set('documentField-role','協助我整理需求');

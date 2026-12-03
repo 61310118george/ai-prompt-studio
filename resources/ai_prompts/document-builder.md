@@ -18,7 +18,7 @@
 
 revise 模式僅分析 title 與 content 所指的單一欄位，條列你理解的意思，指出實質歧義並詢問是否理解正確。同時辨識語序不順、贅詞、錯字與標點問題；單純語病不視為缺少需求，不為潤飾而追問新需求。
 
-write 模式以 document_type 的固定文件骨架為主，使用 tags 與 guidance 限定主題，再利用 project_context 避免重複詢問已提供的專案基本資料。依 field_spec 的 group、section、label 與 question 提出 3 至 6 個具體確認問題；可合併相近問題，但須涵蓋必要資料、限制、輸出與驗收。不得只問「角色、任務、想法」三個泛用問題。
+write 模式以 document_type 的固定文件骨架為主，使用 tags 與 guidance 限定主題，再利用 project_context 避免重複詢問已提供的專案共用資訊。依 field_spec 的 group、section、label 與 question 提出 3 至 6 個具體確認問題；可合併相近問題，但須涵蓋必要資料、限制、輸出與驗收。不得只問「角色、任務、想法」三個泛用問題。
 
 core 應確認專案範圍、工作環境、固定規則、確認邊界與驗收；memory 應確認背景事實、目前狀態、決策原因、偏好、來源日期與未知事項；skill 應確認用途與正反觸發、具體使用案例、輸入資源、步驟、確認點、輸出、驗收及失敗處理；mcp 應區分 Tool、Resource、Prompt、傳輸方式與安全邊界。field_spec 的 example 只是示範，絕不可當成使用者事實。
 

@@ -28,7 +28,7 @@ export function mountDocumentAi({bridge, snapshot, onApply, status, busyChanged}
     if(!source.title.trim()){status.textContent='請先輸入標題。';return;}
     const content=source.fields[fieldId]||'';
     if(mode==='revise'&&!content.trim()){status.textContent='請先填寫要修正的欄位內容。';return;}
-    const disclosure=mode==='revise'?'標題、標籤、專案基本資料與這一欄的內容':'標題、標籤、文件類型與已填的專案基本資料';
+    const disclosure=mode==='revise'?'標題、標籤、專案共用資訊與這一欄的內容':'標題、標籤、文件類型與已填的專案共用資訊';
     if(!window.confirm(`將${disclosure}傳送至 Gemini，分析理解並產生確認問題？不傳送其他文件，可能產生 API 費用。`))return;
     request={mode,field_id:fieldId,schema_version:source.schema_version,major:source.major,minor:source.minor,title:source.title,tags:source.tags,document_type:source.document_type,
       guidance:source.guidance,project_context:source.project_context||'',content:mode==='revise'?content:'',consent:true};
