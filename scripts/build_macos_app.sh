@@ -4,6 +4,13 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 RELEASE_VERSION="V1.0"
+PACKAGE_RELEASE=true
+
+case "${1:-}" in
+  "") ;;
+  --desktop-only) PACKAGE_RELEASE=false ;;
+  *) echo "用法：$0 [--desktop-only]" >&2; exit 2 ;;
+esac
 
 # A running PyInstaller process retains offsets into the original executable.
 # Replacing it makes later lazy imports read unrelated compressed bytes.
@@ -79,10 +86,13 @@ xattr -d com.apple.FinderInfo "$DIST_APP" 2>/dev/null || true
 codesign --verify --deep --strict "$DIST_APP"
 "$DIST_APP/Contents/MacOS/AI Prompt Studio Next" --self-test
 
-mkdir -p release
-ditto -c -k --sequesterRsrc --keepParent \
-  "$STAGED_APP" \
-  "release/AI Prompt Studio Next ${RELEASE_VERSION} macOS Apple Silicon.zip"
-
 echo "Built: $ROOT_DIR/dist/AI Prompt Studio Next.app"
-echo "Packaged: $ROOT_DIR/release/AI Prompt Studio Next ${RELEASE_VERSION} macOS Apple Silicon.zip"
+if $PACKAGE_RELEASE; then
+  mkdir -p release
+  ditto -c -k --sequesterRsrc --keepParent \
+    "$STAGED_APP" \
+    "release/AI Prompt Studio Next ${RELEASE_VERSION} macOS Apple Silicon.zip"
+  echo "Packaged: $ROOT_DIR/release/AI Prompt Studio Next ${RELEASE_VERSION} macOS Apple Silicon.zip"
+else
+  echo "Desktop-only build: skipped release ZIP"
+fi

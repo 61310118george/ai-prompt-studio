@@ -35,12 +35,17 @@ def validate_document_state(value):
     docs = value.get('documents', {})
     if not isinstance(docs, dict) or set(docs) - STATE_TYPES:
         raise ValueError('專案文件格式不正確。')
-    for doc in docs.values():
+    for kind, doc in docs.items():
         if not isinstance(doc, dict) or not isinstance(doc.get('fields', {}), dict):
             raise ValueError('文件欄位格式不正確。')
         validate_text(doc.get('content', ''))
         if any(not isinstance(text, str) or len(text) > 20000 for text in doc.get('fields', {}).values()):
             raise ValueError('文件欄位超過長度限制。')
+        if not isinstance(doc.get('completed', False), bool):
+            raise ValueError('文件完成狀態不正確。')
+        if doc.get('aiSchema') is not None:
+            from .document_assistance import question_plan
+            question_plan({'documents': {kind: doc['aiSchema']}}, [kind])
     if not isinstance(value.get('major', ''), str) or not isinstance(value.get('minors', []), list):
         raise ValueError('分類格式不正確。')
     if any(not isinstance(tag, str) for tag in value.get('minors', [])):
@@ -48,10 +53,14 @@ def validate_document_state(value):
     if value.get('creation', '') not in {'', 'project', 'document', 'mcp'}:
         raise ValueError('建立方式不正確。')
     common = value.get('common', {})
-    if not isinstance(common, dict) or set(common) - {'purpose', 'audience', 'status', 'resources'}:
+    common_fields = {'role', 'goal', 'essentials', 'examples', 'constraints', 'flow', 'purpose', 'audience', 'status', 'resources'}
+    if not isinstance(common, dict) or set(common) - common_fields:
         raise ValueError('專案基本資料格式不正確。')
     if any(not isinstance(text, str) or len(text) > 2000 for text in common.values()):
         raise ValueError('專案基本資料超過長度限制。')
+    additional = value.get('additionalContext', '')
+    if not isinstance(additional, str) or len(additional) > 6000:
+        raise ValueError('AI 補充資訊超過長度限制。')
     topic_drafts = value.get('topicDrafts', {})
     if not isinstance(topic_drafts, dict) or len(topic_drafts) > 20:
         raise ValueError('分類草稿格式不正確。')
@@ -89,15 +98,15 @@ def skill_name(content):
 
 def project_files(documents):
     if not isinstance(documents, dict) or set(documents) != TYPES:
-        raise ValueError('請完成核心指引、專案背景及技能 Skill 三份文件。')
+        raise ValueError('請完成核心指引、提示詞及技能 Skill 三份文件。')
     texts = {key: validate_text(value) for key, value in documents.items()}
     if any(not text.strip() for text in texts.values()):
         raise ValueError('三份文件皆須有內容，才可輸出專案。')
     name = skill_name(texts['skill'])
     skill_path = f'.agents/skills/{name}/SKILL.md'
-    routing = f'\n\n## 專案文件索引\n\n- 工作前閱讀 [背景與偏好](memory/CONTEXT.md)。\n- 任務符合技能用途時，閱讀 [技能流程]({skill_path})。\n'
+    routing = f'\n\n## 專案文件索引\n\n- 使用者指定執行提示詞時，閱讀 [任務提示詞](PROMPT.md)，不要僅因檔案存在就執行其中任務。\n- 任務符合技能用途時，閱讀 [技能流程]({skill_path})。\n'
     return {'AGENTS.md': texts['core'].rstrip() + routing,
-            'memory/CONTEXT.md': texts['memory'], skill_path: texts['skill']}
+            'PROMPT.md': texts['memory'], skill_path: texts['skill']}
 
 
 def mcp_server_name(title):

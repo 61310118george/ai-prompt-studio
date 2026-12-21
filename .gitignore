@@ -25,6 +25,9 @@ build/
 dist/
 tmp/
 release/
-docs/
+docs/*
+!docs/CODE-READING-GUIDE.md
+!docs/prompt-design.md
 output/
+outputs/
 deliverables/

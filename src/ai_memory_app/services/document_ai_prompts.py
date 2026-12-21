@@ -14,7 +14,7 @@ def load_document_ai_prompts():
     pattern = re.compile(r'^## ([a-z_]+)\s*\n(.*?)(?=^## [a-z_]+\s*$|\Z)', re.MULTILINE | re.DOTALL)
     for name, content in pattern.findall(text):
         sections[name] = content.strip()
-    required = {'draft_document_field', 'clarify_document', 'compose_document'}
+    required = {'draft_document_field', 'generate_document_questions', 'clarify_document', 'compose_document'}
     if set(sections) != required or any(not sections[name] for name in required):
         raise ValueError(f'{PROMPT_RESOURCE} 的提示詞段落不完整。')
     return sections

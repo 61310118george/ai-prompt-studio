@@ -1,0 +1,56 @@
+[
+  {
+    "id": "role",
+    "label": "希望 AI 以什麼角色協助？",
+    "question": "寫下需要的專長或工作角度；沒有指定可以留白。",
+    "placeholder": "例如：遊戲設計師、文字編輯、資料分析助理。",
+    "required": false,
+    "rows": 2,
+    "maxLength": 1200
+  },
+  {
+    "id": "audience",
+    "label": "成果給誰使用？",
+    "question": "簡單描述使用者或讀者，以及他們的使用情境。",
+    "placeholder": "例如：第一次玩遊戲的人、閱讀企劃的主管。",
+    "required": false,
+    "rows": 2,
+    "maxLength": 1200
+  },
+  {
+    "id": "goal",
+    "label": "你最後想完成什麼？",
+    "question": "請用一句話說明最後希望完成的成果。",
+    "placeholder": "例如：做出一個可以在手機上玩的闖關遊戲。",
+    "required": true,
+    "rows": 2,
+    "maxLength": 1200
+  },
+  {
+    "id": "essentials",
+    "label": "需要包含哪些重要內容？",
+    "question": "請列出成果中一定要有的功能、資訊或重點。",
+    "placeholder": "例如：角色與關卡、企劃章節、必要資料或主要功能。",
+    "required": false,
+    "rows": 3,
+    "maxLength": 1200
+  },
+  {
+    "id": "examples",
+    "label": "有參考範例嗎？",
+    "question": "可以提供範例資料、參考內容或你喜歡的成果樣子；沒有可以留白。",
+    "placeholder": "例如：角色資料、畫面參考、輸入與輸出範例。",
+    "required": false,
+    "rows": 3,
+    "maxLength": 1200
+  },
+  {
+    "id": "constraints",
+    "label": "有哪些限制或一定要保留的條件？",
+    "question": "寫下不能做、必須做到，或不能更動的事情。",
+    "placeholder": "例如：要支援手機、不可連接網路、必須保留現有資料。請勿填入密碼或金鑰。",
+    "required": false,
+    "rows": 3,
+    "maxLength": 1200
+  }
+]

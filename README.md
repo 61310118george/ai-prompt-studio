@@ -24,7 +24,7 @@ AI Prompt Studio Next 是本機優先的提示詞與 AI 專案文件管理工具
 
 | 主題 | 解決的問題 |
 |---|---|
-| 提示詞工作台 | 建立完整專案或單份核心指引、專案背景、Skill，並整理可重用提示詞 |
+| 提示詞工作台 | 建立完整專案或單份核心指引、提示詞 Prompt、Skill，並整理可重用提示詞 |
 | 專案總覽 | 掃描本機 Markdown、依用途分類、編輯章節，並在寫入前確認逐行差異 |
 | 設定 | 管理 Gemini Key、模型與連線測試；未設定時仍可使用本機功能 |
 
@@ -79,8 +79,8 @@ $env:PYTHONPATH = "src"
 
 ## 基本操作
 
-1. 在「提示詞工作台」先選「建立完整專案」或「提示詞文件」；單份文件再選核心指引、專案背景或技能 Skill。
-2. 選填群組與主題標籤，輸入標題後完成對應表單；完整專案可先填共用基本資料，也可匯入 Markdown 後逐章修正。
+1. 在「提示詞工作台」先選「建立完整專案」或「提示詞文件」；單份文件再選核心指引、提示詞 Prompt或技能 Skill。
+2. 選填群組與主題標籤，輸入標題後完成對應表單；完整專案先用單欄表單簡單填寫最終目標、重要內容、參考範例與限制，也可匯入 Markdown 後逐章修正。
 3. 使用「AI 輔助撰寫」整理需求，或用欄位右上角的「AI 修正」核對理解並改善語句。
 4. 建立預覽後，可儲存範本、儲存草稿或輸出 Markdown／專案資料夾。
 5. 在「專案總覽」授權本機資料夾，選擇 Markdown、編輯章節，確認逐行差異後再寫入。
@@ -94,44 +94,46 @@ $env:PYTHONPATH = "src"
 | 文件 | 用途 | 主要內容 | 輸出檔名 |
 |---|---|---|---|
 | 核心指引 | 記錄 AI 每次工作都要遵守的規則 | 專案範圍、環境指令、工作約定、限制與驗收 | `AGENTS.md` |
-| 專案背景 | 保存已確認背景、進度、決策與來源 | 背景與事實、決策與進度、偏好、日期與未知事項 | `CONTEXT.md` |
+| 提示詞 Prompt | 描述這次要完成的任務 | 任務、輸入、輸出格式、完成條件、缺漏處理 | `PROMPT.md` |
 | 技能 Skill | 把固定任務整理成可重複流程 | 適用範圍、輸入、步驟、輸出與例外 | `SKILL.md` |
-| 建立完整專案 | 一次完成上述三種文件 | 共用基本資料 → 核心指引 → 專案背景 → Skill | 專案資料夾 |
+| 建立完整專案 | 一次完成上述三種文件 | 六個共同問題 → 核心指引 → 提示詞 Prompt → Skill | 專案資料夾 |
 
-標籤分成大分類與小分類，皆為單選且非必填：
+標籤分成大分類與小分類，皆為單選，選完才顯示題目：
 
 - 開發程式：寫網頁、開發遊戲、開發 app。
 - 撰寫企劃：撰寫文案、專案企劃。
 - 推廣行銷：撰寫文案、分析市場、行銷顧問。
-- 其他：不設小分類，可自行填寫內容。
+- 其他：不設小分類，先填基本資訊，再由 AI 設計專屬問題。
 
 文件建立採「通用骨架＋主題覆寫＋AI 條件式追問」：文件類型決定固定大方向，標籤只覆寫或追加特定主題問題。問題以白話呈現，空白章節以 `[待確認]` 標記，不會把範例自動寫入答案。
 
 ### 文件規格
 
 - **核心指引**：輸出 `AGENTS.md`。App 提供建議章節，但不把建議模板冒充成官方固定格式。[OpenAI 文件](https://learn.chatgpt.com/docs/agent-configuration/agents-md)
-- **專案背景**：輸出 `CONTEXT.md`。這是可攜背景檔，需主動提供給 AI 或由核心指引指向，不是 Codex 自動產生的 Memories。[OpenAI Memories](https://learn.chatgpt.com/docs/customization/memories)
+- **提示詞 Prompt**：輸出 `PROMPT.md`。檔名是本 App 的慣例，需主動提供內容或要求 AI 讀取，不會因位於同資料夾就自動執行。[設計與官方依據](docs/prompt-design.md)
 - **Skill**：輸出 YAML `name`、`description` 與 Markdown 正文；`name` 應與技能資料夾同名。[Agent Skills 規格](https://agentskills.io/specification)
 
-題庫維護入口為 `resources/document_profiles.json`。空白 profile 是三種文件的通用骨架，大分類與小分類 profile 依欄位 ID 分層覆寫；`group` 控制畫面分組、`section` 對應 H2、`label` 對應 H3、`question` 是表單問題、`example` 只作題庫參考。載入邏輯位於 `src/ai_memory_app/services/document_profiles.py`，答案編譯位於 `web-ui/document-catalog.js`。
+固定題庫集中在 `resources/document_templates/`。既有主題與標籤選好後會立即套用固定題目，不需使用 AI；只有「其他」必須先點擊 AI 產生專屬問題。既有標籤的「AI 輔助撰寫」是選用功能，點擊後才會用 AI 專屬問題取代固定題目。
+
+`profiles/base.json` 是三種文件的通用骨架，其他 profile 依欄位 ID 分層覆寫；`group` 控制畫面分組、`section` 對應 H2、`label` 對應 H3、`question` 是表單問題、`example` 只作題庫參考。載入邏輯位於 `src/ai_memory_app/services/document_profiles.py`，答案編譯位於 `web-ui/document-catalog.js`。完整閱讀順序見 `docs/CODE-READING-GUIDE.md`。
 
 ### AI 輔助撰寫與 AI 修正
 
-- **AI 輔助撰寫**：依標題、文件骨架、主題標籤與完整專案的共用資料提出條件式問題，回答後先顯示修改前後內容，確認才套用至表單。
+- **AI 輔助撰寫**：依標題、文件骨架、主題標籤與基本資訊設計專屬問題，直接更新下方表單，再由使用者填答。
 - **AI 修正**：分析目前欄位與標題是否表達一致，再修正語序、用詞、錯字、標點及贅詞；保留原意、事實、限制與程式碼。
 
 兩者只傳送目前編輯所需的文字，不傳送其他專案檔或路徑。未設定 Gemini Key 仍可手動填寫與輸出。取消、逾時、格式錯誤或原文已變更時，不會套用舊結果；AI 結果仍須人工核對。
 
-AI 的欄位撰寫、理解追問與確認後整理指令集中在 `resources/ai_prompts/document-builder.md`。開發者可直接閱讀或修改此檔，不必進入 Python 程式尋找長字串；App 會在下一次 AI 請求重新讀取。三個 `##` 識別標題不可改名或增刪，修改後須執行測試。
+AI 的欄位撰寫、理解追問與確認後整理指令集中在 `resources/ai_prompts/document-builder.md`。開發者可直接閱讀或修改此檔，不必進入 Python 程式尋找長字串；App 會在下一次 AI 請求重新讀取。四個 `##` 識別標題不可改名或增刪，修改後須執行測試。
 
 ### 專案資料夾輸出
 
-選擇「建立完整專案」後，先填可供 AI 避免重複詢問的共用基本資料，再依序完成核心指引、專案背景與 Skill。共用資料不會整段複製到每份文件。輸出前會列出檔案清單，再讓使用者選擇位置；同名資料夾會自動加編號，不覆蓋既有檔案。
+選擇「建立完整專案」後，先用六個簡短問題提供角色、對象、最終目標、重要內容、參考範例與限制，再由 AI 依回答追問細節，最後依序完成核心指引、提示詞 Prompt與 Skill。共同資訊寫入核心文件，其餘兩份引用核心文件；單份文件則直接包含基本資訊。輸出前會列出檔案清單，再讓使用者選擇位置；同名資料夾會自動加編號，不覆蓋既有檔案。
 
 ```text
 專案名稱/
 ├── AGENTS.md
-├── memory/CONTEXT.md
+├── PROMPT.md
 └── .agents/skills/project-workflow/SKILL.md
 ```
 
@@ -176,7 +178,7 @@ ai-prompt-studio/
 |---|---|
 | App 啟動、視窗與 Python/JavaScript bridge | `src/ai_memory_app/app.py`、`src/ai_memory_app/services/desktop_api.py` |
 | 範本群組、拖曳、刪除與匯入輸出 | `web-ui/prompt-workspace.js`、`src/ai_memory_app/data/prompt_library.py` |
-| 文件題庫、表單與階層分類 | `resources/document_profiles.json`、`web-ui/document-catalog.js` |
+| 文件題庫、表單與階層分類 | `resources/document_templates/`、`web-ui/document-catalog.js` |
 | 文件切換、專案步驟與暫存 | `web-ui/document-builder.js` |
 | AI 問答、修改前後確認 | `resources/ai_prompts/document-builder.md`、`web-ui/document-ai.js`、`src/ai_memory_app/services/document_ai_prompts.py` |
 | 文件輸出與 Skill YAML 驗證 | `src/ai_memory_app/services/document_project.py` |

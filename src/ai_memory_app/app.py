@@ -12,20 +12,23 @@ from .services.desktop_api import DesktopApi
 def check_document_resources() -> dict[str, bool]:
     """Confirm the packaged app contains the editable document resources and topic-gated UI."""
     root = application_root()
-    profiles_path = root / "resources" / "document_profiles.json"
     prompts_path = root / "resources" / "ai_prompts" / "document-builder.md"
     builder_path = root / "web-ui" / "document-builder.js"
     try:
-        profiles = json.loads(profiles_path.read_text(encoding="utf-8"))
+        from .services.document_profiles import load_document_profiles
+        load_document_profiles.cache_clear()
+        profiles = load_document_profiles()
         intake = profiles["project_intake"]
         prompts = prompts_path.read_text(encoding="utf-8")
         builder = builder_path.read_text(encoding="utf-8")
-    except (OSError, KeyError, TypeError, json.JSONDecodeError):
+        view = (root / "web-ui" / "document-builder-view.js").read_text(encoding="utf-8")
+    except (OSError, KeyError, TypeError, ValueError, json.JSONDecodeError):
         return {"document_profiles": False, "document_ai_prompts": False, "topic_gate_ui": False}
     return {
-        "document_profiles": len(intake) == 4 and all(item.get("question") and item.get("reason") for item in intake),
-        "document_ai_prompts": "專案共用資訊" in prompts and "clarify_document" in prompts,
-        "topic_gate_ui": "const topicReady=" in builder and 'id="documentQuestionArea" hidden' in builder,
+        "document_profiles": {item.get("id") for item in intake} == {"role", "audience", "goal", "essentials", "examples", "constraints"}
+        and all(item.get("question") and "reason" not in item for item in intake),
+        "document_ai_prompts": "generate_document_questions" in prompts and "clarify_document" in prompts,
+        "topic_gate_ui": "const topicReady=" in builder and 'id="documentQuestionArea" hidden' in view,
     }
 
 
@@ -41,7 +44,14 @@ def check_document_ai() -> int:
     def reply(request, **kwargs):
         payload = json.loads(request.data)
         data = json.loads(payload['contents'][0]['parts'][0]['text'])
-        if 'answers' in data:
+        if 'document_types' in data:
+            documents = {}
+            for kind in data['document_types']:
+                ids = ['trigger', 'steps', 'inputs', 'output'] if kind == 'skill' else ['purpose', 'environment', 'workflow', 'verification']
+                documents[kind] = [{'id': field, 'group': '專屬問題', 'section': '專屬問題',
+                                    'label': field, 'question': f'{kind} 的 {field}？', 'required': field == ids[0]} for field in ids]
+            result = {'documents': documents}
+        elif 'answers' in data:
             result = {'fields': {field: '保留已確認內容。' for field in data['field_schema']}}
         else:
             result = {'understanding': ['保留原意。'], 'questions': ['理解是否正確？']}
@@ -62,6 +72,13 @@ def check_document_ai() -> int:
             if set(result['fields']) != expected:
                 raise RuntimeError('Packaged AI flow returned incorrect fields')
             checked += 1
+    plan = advisor.generate_document_questions({
+        'consent': True, 'title': '打包檢查', 'major': '其他', 'minor': '',
+        'document_types': ['core', 'memory', 'skill'], 'additional_context': '- 保留限制',
+    })
+    if set(plan['documents']) != {'core', 'memory', 'skill'}:
+        raise RuntimeError('Packaged question generation returned incorrect documents')
+    checked += 1
     return checked
 
 
@@ -131,16 +148,23 @@ def main() -> int:
                           const fail = error => ({passed:false,error});
                           if(document.querySelector('.document-info-label'))return fail('Redundant explanation label is still visible');
                           document.getElementById('creationType-project')?.click();
+                          const steps=[...document.querySelectorAll('#documentSteps .document-step')];
+                          if(steps.length!==3||steps[0].disabled||!steps[1].disabled||!steps[2].disabled)return fail('Project steps do not enforce left-to-right order');
+                          if(!document.getElementById('documentStageArea').hidden)return fail('Project steps appeared before topic selection');
                           const questionArea=document.getElementById('documentQuestionArea');
                           if(!questionArea?.hidden)return fail('Questions appeared before topic selection');
                           document.querySelector('#documentTopics input[value="開發程式"]')?.click();
                           if(!questionArea.hidden)return fail('Questions appeared before tag selection');
                           document.querySelector('#promptTagOptions input[value="開發 app"]')?.click();
                           if(questionArea.hidden)return fail('Questions did not appear after topic and tag selection');
-                          const cards=[...document.querySelectorAll('.project-intake-field')];
-                          if(cards.length!==4||cards.some(card=>!card.querySelector('.project-intake-reason')))return fail('Project intake explanations are missing');
-                          const firstTop=cards[0].getBoundingClientRect().top,secondTop=cards[2].getBoundingClientRect().top;
-                          if(Math.abs(cards[1].getBoundingClientRect().top-firstTop)>1||secondTop<=firstTop||Math.abs(cards[3].getBoundingClientRect().top-secondTop)>1)return fail('Project intake is not aligned as a 2x2 grid');
+                          if(document.getElementById('documentStageArea').hidden)return fail('Project steps did not appear after shared inputs');
+                          if(!(document.getElementById('documentAiWrite').compareDocumentPosition(document.getElementById('documentSteps'))&Node.DOCUMENT_POSITION_FOLLOWING)||!(document.getElementById('documentSteps').compareDocumentPosition(document.getElementById('documentFields'))&Node.DOCUMENT_POSITION_FOLLOWING))return fail('Project steps are not between shared inputs and dedicated questions');
+                          const fields=[...document.querySelectorAll('.project-intake-field')];
+                          if(fields.length!==6||document.querySelector('.project-intake-reason'))return fail('Project intake should contain six simple questions without reasons');
+                          if(!document.querySelector('label[for="projectIntake-essentials"]')?.textContent.includes('重要內容')||document.getElementById('projectIntake-flow'))return fail('Project intake still uses the operation-specific question');
+                          if(fields.some((field,index)=>field.querySelector('.project-intake-number')?.textContent!==String(index+1)))return fail('Project intake question numbers are incorrect');
+                          const left=fields[0].getBoundingClientRect().left,width=fields[0].getBoundingClientRect().width;
+                          if(fields.some((field,index)=>Math.abs(field.getBoundingClientRect().left-left)>1||Math.abs(field.getBoundingClientRect().width-width)>1||(index&&field.getBoundingClientRect().top<=fields[index-1].getBoundingClientRect().top)))return fail('Project intake is not a single vertical form');
                           const root=document.documentElement,active=document.querySelector('.page.active');
                           if(root.scrollWidth>root.clientWidth+1||active.scrollWidth>active.clientWidth+1)return fail('Prompt workspace has horizontal overflow');
                           return {passed:true,native_window:true,document_tabs:true,topic_gate:true,project_intake_layout:true};

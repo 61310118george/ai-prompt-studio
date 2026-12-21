@@ -221,6 +221,10 @@ class DesktopApi:
         call = lambda: self._cloud_advisor.clarify_document(request)
         return self._developer_call(call) if request.get('document_type') == 'mcp' else self._safe_call(call)
 
+    def generate_document_questions(self, request):
+        call = lambda: self._cloud_advisor.generate_document_questions(request)
+        return self._developer_call(call) if request.get('document_types') == ['mcp'] else self._safe_call(call)
+
     def compose_document(self, request):
         call = lambda: self._cloud_advisor.compose_document(request)
         return self._developer_call(call) if request.get('document_type') == 'mcp' else self._safe_call(call)
@@ -361,7 +365,7 @@ class DesktopApi:
 
     def export_document_file(self, document_type, content):
         def export():
-            names = {'core': 'AGENTS', 'memory': 'CONTEXT', 'skill': 'SKILL'}
+            names = {'core': 'AGENTS', 'memory': 'PROMPT', 'skill': 'SKILL'}
             if document_type not in names:
                 raise ValueError('請選擇文件類型。')
             if document_type == 'skill':

@@ -381,7 +381,8 @@ class CloudAdvisor:
         result = self._request_optimization('', {
             'systemInstruction': {'parts': [{'text': instruction}]},
             'contents': [{'role': 'user', 'parts': [{'text': source}]}],
-            'generationConfig': {'maxOutputTokens': 8192, 'temperature': 0.15},
+            'generationConfig': {'maxOutputTokens': 8192, 'temperature': 0.15,
+                                 'responseMimeType': 'application/json'},
         })
         return parse_result(result['optimized'])
 
@@ -389,11 +390,19 @@ class CloudAdvisor:
         from .document_assistance import FIELDS, LEGACY_FIELDS, context, clarification
         from .document_ai_prompts import document_ai_prompt
         data = context(request)
-        data['field_schema'] = {field['id']: field['label'] for field in data['field_spec']} if data.get('schema_version') == 2 else FIELDS[data['document_type']]
+        data['field_schema'] = {field['id']: field['label'] for field in data['field_spec']} if data.get('schema_version') in {2, 3} else FIELDS[data['document_type']]
         if data['mode'] == 'revise' and data['field_id'] in LEGACY_FIELDS[data['document_type']]:
             data['field_schema'] = {data['field_id']: LEGACY_FIELDS[data['document_type']][data['field_id']]}
         instruction = document_ai_prompt('clarify_document')
         return clarification(self._document_json(instruction, data))
+
+    def generate_document_questions(self, request):
+        from .document_assistance import question_context, question_plan
+        from .document_ai_prompts import document_ai_prompt
+        data = question_context(request)
+        instruction = document_ai_prompt('generate_document_questions')
+        return question_plan(self._document_json(instruction, data), data['document_types'],
+                             data.get('shared_answers', ()))
 
     def compose_document(self, request):
         from .document_assistance import FIELDS, LEGACY_FIELDS, context, clarification, bounded_text
@@ -404,7 +413,7 @@ class CloudAdvisor:
         if not isinstance(answers, list) or len(answers) != len(review['questions']):
             raise ValueError('請逐題回答確認問題。')
         answers = [bounded_text(answer, 2000, True) for answer in answers]
-        schema = {field['id']: field['label'] for field in data['field_spec']} if data.get('schema_version') == 2 else FIELDS[data['document_type']]
+        schema = {field['id']: field['label'] for field in data['field_spec']} if data.get('schema_version') in {2, 3} else FIELDS[data['document_type']]
         if data['mode'] == 'revise':
             schema = FIELDS[data['document_type']] | LEGACY_FIELDS[data['document_type']] | schema
         allowed = [data['field_id']] if data['mode'] == 'revise' else list(schema)

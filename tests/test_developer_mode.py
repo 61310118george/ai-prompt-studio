@@ -63,6 +63,7 @@ def test_fixed_password_restart_and_lock(api):
     ('preview_mcp_project', (mcp_project(),)),
     ('export_mcp_project', (mcp_project(),)),
     ('clarify_document', ({'document_type': 'mcp'},)),
+    ('generate_document_questions', ({'document_types': ['mcp']},)),
     ('compose_document', ({'document_type': 'mcp'},)),
     ('draft_document_field', ({'document_type': 'mcp'},)),
     ('save_prompt_draft', ({'project_path': LOCAL_PROMPT_SCOPE, 'document_state': mcp_state()},)),

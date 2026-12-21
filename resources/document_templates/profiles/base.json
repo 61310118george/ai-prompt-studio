@@ -1,0 +1,190 @@
+{
+  "": {
+    "core": [
+      {
+        "id": "environment",
+        "group": "工作環境",
+        "section": "工作環境",
+        "label": "工作環境與資料位置",
+        "question": "AI 會在哪裡工作？可以使用哪些檔案、工具或資料？",
+        "example": "專案資料夾、指定工具、可讀取的文件與素材",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "commands",
+        "group": "工作環境",
+        "section": "工作環境",
+        "label": "啟動與檢查方式",
+        "question": "有哪些啟動、建置、測試或檢查指令？不適用可直接填「無」。",
+        "example": "啟動：npm run dev；測試：npm test",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "workflow",
+        "group": "協作規則",
+        "section": "協作規則",
+        "label": "可以直接做與需要先確認的事",
+        "question": "哪些事情 AI 可以直接做？哪些事情一定要先問你？",
+        "example": "可直接整理文件；刪除檔案或發布前必須確認",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "rules",
+        "group": "協作規則",
+        "section": "協作規則",
+        "label": "固定規則與禁止事項",
+        "question": "每次工作都必須遵守什麼？有哪些事情不能做？",
+        "example": "使用繁體中文；不可捏造資料；不可修改未授權檔案",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "verification",
+        "group": "完成條件",
+        "section": "完成條件",
+        "label": "檢查與完成標準",
+        "question": "AI 做完後要檢查什麼，符合哪些條件才算完成？",
+        "example": "測試通過、版面無跑版、結果符合已確認範圍",
+        "required": false,
+        "maxLength": 20000
+      }
+    ],
+    "memory": [
+      {
+        "id": "task_request",
+        "group": "本次任務",
+        "section": "本次任務",
+        "label": "這次請 AI 做什麼",
+        "question": "針對上方目標，這一次要 AI 先完成哪件事？",
+        "example": "先設計第一關的玩法，不需要寫程式",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "input_data",
+        "group": "任務資料",
+        "section": "任務資料",
+        "label": "這次要用的資料",
+        "question": "有哪些資料要交給 AI 處理？可貼上內容或註明檔案位置。",
+        "example": "現有草稿、資料表、需求文件或素材位置",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "output_format",
+        "group": "交付要求",
+        "section": "交付要求",
+        "label": "結果要長什麼樣子",
+        "question": "希望 AI 用什麼格式、順序或篇幅交付？",
+        "example": "用表格列出方案，每個方案附三項重點",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "acceptance",
+        "group": "交付要求",
+        "section": "交付要求",
+        "label": "如何判斷結果符合需求",
+        "question": "這次的結果要符合哪些具體條件？",
+        "example": "每項建議都有來源；範例可直接執行",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "missing_info",
+        "group": "缺漏處理",
+        "section": "缺漏處理",
+        "label": "資料不足時怎麼辦",
+        "question": "缺少必要資料或有不確定內容時，希望 AI 怎麼處理？",
+        "example": "先問我；不要自行補上未確認的數字",
+        "required": false,
+        "maxLength": 20000
+      }
+    ],
+    "skill": [
+      {
+        "id": "trigger",
+        "group": "使用時機",
+        "section": "使用時機",
+        "label": "何時使用這項 Skill",
+        "question": "使用者提出什麼要求時要使用？哪些情況不要使用？",
+        "example": "要求整理測試報告時使用；單純詢問概念時不要使用",
+        "required": true,
+        "maxLength": 1024
+      },
+      {
+        "id": "use_cases",
+        "group": "使用時機",
+        "section": "使用時機",
+        "label": "實際使用情境",
+        "question": "請列出一至三個真的會使用這項 Skill 的情境。",
+        "example": "完成新功能後整理測試結果；發布前產生檢查清單",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "inputs",
+        "group": "輸入與環境",
+        "section": "輸入與環境",
+        "label": "開始前需要的資料",
+        "question": "執行前需要使用者提供哪些資料？少了資料要怎麼處理？",
+        "example": "需要功能名稱與測試結果；缺少時先詢問，不自行猜測",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "compatibility",
+        "group": "輸入與環境",
+        "section": "輸入與環境",
+        "label": "需要的工具與環境",
+        "question": "這項 Skill 需要哪些系統、工具、檔案或網路資源？",
+        "example": "需要 Git；規格放 references；重複檢查放 scripts",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "steps",
+        "group": "執行流程",
+        "section": "執行流程",
+        "label": "可重複的操作步驟",
+        "question": "每次執行時，要依序做哪些步驟？哪一步需要停下來確認？",
+        "example": "讀取資料 → 檢查缺漏 → 產生結果 → 驗證 → 回報",
+        "required": true,
+        "maxLength": 20000
+      },
+      {
+        "id": "output",
+        "group": "輸出與例外",
+        "section": "輸出與例外",
+        "label": "輸出內容與格式",
+        "question": "最後要交付什麼？格式、檔名或內容順序有什麼要求？",
+        "example": "輸出 Markdown 報告，依摘要、結果、待確認事項排列",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "exceptions",
+        "group": "輸出與例外",
+        "section": "輸出與例外",
+        "label": "失敗與例外處理",
+        "question": "資料不足、工具失敗或無法完成時，應該怎麼做？",
+        "example": "保留原檔、說明缺少資料，不冒充已完成",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "examples",
+        "group": "使用範例",
+        "section": "使用範例",
+        "label": "一組輸入與理想輸出",
+        "question": "請提供一個使用者要求，以及你希望得到的結果。",
+        "example": "輸入：整理登入功能測試；輸出：含結果與待修項目的報告",
+        "required": false,
+        "maxLength": 20000
+      }
+    ]
+  }
+}

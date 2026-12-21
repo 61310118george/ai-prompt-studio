@@ -1,0 +1,754 @@
+{
+  "推廣行銷/撰寫文案": {
+    "core": [
+      {
+        "id": "role",
+        "group": "專案定位",
+        "section": "專案定位",
+        "label": "服務對象與協作方式",
+        "question": "你想把品牌或服務介紹給誰？文字要放在哪裡，希望讀者看完後做什麼？",
+        "example": "品牌文案與社群編輯；目標受眾、品牌定位、發布平台與使用情境",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "environment",
+        "group": "專案定位",
+        "section": "專案定位",
+        "label": "工作環境與資料位置",
+        "question": "有哪些確定可用的服務介紹、優惠或圖片？有喜歡的品牌文章可以參考嗎？",
+        "example": "服務資訊、已確認賣點、品牌語氣與可用素材",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "task",
+        "group": "工作約定",
+        "section": "工作約定",
+        "label": "目標與工作範圍",
+        "question": "要寫幾篇、大約多長？最想傳達什麼，並請讀者做什麼（例如私訊或預約）？",
+        "example": "撰寫三則 IG 貼文，引導讀者詢問服務",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "workflow",
+        "group": "工作約定",
+        "section": "工作約定",
+        "label": "協作步驟與交付",
+        "question": "要先確認讀者和開頭，再寫整篇嗎？哪些內容要先查證，寫完由誰看過？",
+        "example": "先核對受眾與事實，再寫開頭、內文與行動呼籲；交付：三則各 100 字內貼文，附標題、CTA 與圖片建議",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "ideas",
+        "group": "限制與驗收",
+        "section": "限制與驗收",
+        "label": "固定限制與額外關注",
+        "question": "有哪些效果、優惠或顧客評價不能寫？希望用什麼語氣，有沒有不能用的詞？",
+        "example": "不捏造見證、優惠或療效，不保證轉換成果",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "verification",
+        "group": "限制與驗收",
+        "section": "限制與驗收",
+        "label": "驗收與需確認的變更",
+        "question": "文章要符合哪些長度或格式要求？內容都確認正確後，由誰同意才能發布？",
+        "example": "資訊可查證、符合平台篇幅、每則只有一個主要 CTA；擴大範圍前先確認",
+        "required": false,
+        "maxLength": 20000
+      }
+    ],
+    "memory": [
+      {
+        "id": "task_request",
+        "group": "本次任務",
+        "section": "本次任務",
+        "label": "這次請 AI 做什麼",
+        "question": "針對行銷文案，這一次要 AI 先完成哪件事？",
+        "example": "先設計第一關的玩法，不需要寫程式",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "input_data",
+        "group": "任務資料",
+        "section": "任務資料",
+        "label": "這次要用的資料",
+        "question": "有哪些資料要交給 AI 處理？可貼上內容或註明檔案位置。",
+        "example": "現有草稿、資料表、需求文件或素材位置",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "output_format",
+        "group": "交付要求",
+        "section": "交付要求",
+        "label": "結果要長什麼樣子",
+        "question": "希望 AI 用什麼格式、順序或篇幅交付？",
+        "example": "用表格列出方案，每個方案附三項重點",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "acceptance",
+        "group": "交付要求",
+        "section": "交付要求",
+        "label": "如何判斷結果符合需求",
+        "question": "這次的結果要符合哪些具體條件？",
+        "example": "每項建議都有來源；範例可直接執行",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "missing_info",
+        "group": "缺漏處理",
+        "section": "缺漏處理",
+        "label": "資料不足時怎麼辦",
+        "question": "缺少必要資料或有不確定內容時，希望 AI 怎麼處理？",
+        "example": "先問我；不要自行補上未確認的數字",
+        "required": false,
+        "maxLength": 20000
+      }
+    ],
+    "skill": [
+      {
+        "id": "role",
+        "group": "適用範圍",
+        "section": "適用範圍",
+        "label": "適用對象與使用情境",
+        "question": "你想把品牌或服務介紹給誰？文字要放在哪裡，希望讀者看完後做什麼？",
+        "example": "品牌文案與社群編輯；目標受眾、品牌定位、發布平台與使用情境",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "trigger",
+        "group": "適用範圍",
+        "section": "適用範圍",
+        "label": "用途與觸發時機",
+        "question": "下次你提出什麼要求時，希望 AI 使用這套撰寫文案的做法？哪些情況不要用？",
+        "example": "使用者提供品牌素材並要求社群或廣告文案時，協助產出三則各 100 字內貼文，附標題、CTA 與圖片建議",
+        "required": true,
+        "maxLength": 1024
+      },
+      {
+        "id": "inputs",
+        "group": "輸入與資源",
+        "section": "輸入與資源",
+        "label": "必要資料與可用資源",
+        "question": "有哪些確定可用的服務介紹、優惠或圖片？有喜歡的品牌文章可以參考嗎？開始前還需要你提供什麼？",
+        "example": "服務資訊、已確認賣點、品牌語氣與可用素材；資料不足時先詢問來源",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "task",
+        "group": "執行流程",
+        "section": "執行流程",
+        "label": "可重複的操作步驟",
+        "question": "要先確認讀者和開頭，再寫整篇嗎？哪些內容要先查證，寫完由誰看過？",
+        "example": "先核對受眾與事實，再寫開頭、內文與行動呼籲",
+        "required": true,
+        "maxLength": 20000
+      },
+      {
+        "id": "output",
+        "group": "輸出與驗收",
+        "section": "輸出與驗收",
+        "label": "成果格式與檢查方式",
+        "question": "文章要符合哪些長度或格式要求？內容都確認正確後，由誰同意才能發布？",
+        "example": "三則各 100 字內貼文，附標題、CTA 與圖片建議；檢查：資訊可查證、符合平台篇幅、每則只有一個主要 CTA",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "ideas",
+        "group": "邊界與例外",
+        "section": "邊界與例外",
+        "label": "限制與失敗處理",
+        "question": "有哪些效果、優惠或顧客評價不能寫？希望用什麼語氣，有沒有不能用的詞？",
+        "example": "不捏造見證、優惠或療效，不保證轉換成果；無法完成時回報缺口，不冒充成功",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "examples",
+        "group": "輸入輸出範例",
+        "section": "輸入輸出範例",
+        "label": "一組輸入與理想輸出",
+        "question": "請舉一個撰寫文案的情境：你會怎麼請 AI 幫忙？希望它最後給你什麼內容？",
+        "example": "輸入：門市服務與受眾。輸出：貼文開頭、內文、預約詢問 CTA",
+        "required": false,
+        "maxLength": 20000
+      }
+    ]
+  },
+  "推廣行銷/分析市場": {
+    "core": [
+      {
+        "id": "role",
+        "group": "專案定位",
+        "section": "專案定位",
+        "label": "服務對象與協作方式",
+        "question": "你想了解哪個地區、哪一群客人的市場？想靠這次研究決定什麼，主要看哪段時間？",
+        "example": "市場研究員與資料分析師；研究決策者、目標地區、客群與研究期間",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "environment",
+        "group": "專案定位",
+        "section": "專案定位",
+        "label": "工作環境與資料位置",
+        "question": "手上有調查、網站或同業資料嗎？知道的話請補充資料日期和調查人數，不知道可註明。",
+        "example": "資料來源、調查時間、樣本數與指標定義",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "task",
+        "group": "工作約定",
+        "section": "工作約定",
+        "label": "目標與工作範圍",
+        "question": "你想比較哪些品牌或產品、弄清楚什麼問題？哪些事情這次先不研究？",
+        "example": "比較三家附近同類服務的定位與公開價格",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "workflow",
+        "group": "工作約定",
+        "section": "工作約定",
+        "label": "協作步驟與交付",
+        "question": "想先找哪些資料，再怎麼比較？資料缺少或說法不同時，要先問你，還是列出待確認？",
+        "example": "先定研究問題，再蒐集來源、比較並列出限制；交付：競品比較表、附日期的來源清單與待驗證假設",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "ideas",
+        "group": "限制與驗收",
+        "section": "限制與驗收",
+        "label": "固定限制與額外關注",
+        "question": "哪些資料可能不完整或不夠可靠？哪些只是猜測，不能直接當成結論？",
+        "example": "不用單一小樣本推論整個市場；不得捏造數據",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "verification",
+        "group": "限制與驗收",
+        "section": "限制與驗收",
+        "label": "驗收與需確認的變更",
+        "question": "最後想看比較表還是文字報告？需要列出資料來源、日期和還無法確定的事情嗎？",
+        "example": "區分事實與推測；比較口徑一致，缺值不當零；擴大範圍前先確認",
+        "required": false,
+        "maxLength": 20000
+      }
+    ],
+    "memory": [
+      {
+        "id": "task_request",
+        "group": "本次任務",
+        "section": "本次任務",
+        "label": "這次請 AI 做什麼",
+        "question": "針對市場研究，這一次要 AI 先完成哪件事？",
+        "example": "先設計第一關的玩法，不需要寫程式",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "input_data",
+        "group": "任務資料",
+        "section": "任務資料",
+        "label": "這次要用的資料",
+        "question": "有哪些資料要交給 AI 處理？可貼上內容或註明檔案位置。",
+        "example": "現有草稿、資料表、需求文件或素材位置",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "output_format",
+        "group": "交付要求",
+        "section": "交付要求",
+        "label": "結果要長什麼樣子",
+        "question": "希望 AI 用什麼格式、順序或篇幅交付？",
+        "example": "用表格列出方案，每個方案附三項重點",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "acceptance",
+        "group": "交付要求",
+        "section": "交付要求",
+        "label": "如何判斷結果符合需求",
+        "question": "這次的結果要符合哪些具體條件？",
+        "example": "每項建議都有來源；範例可直接執行",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "missing_info",
+        "group": "缺漏處理",
+        "section": "缺漏處理",
+        "label": "資料不足時怎麼辦",
+        "question": "缺少必要資料或有不確定內容時，希望 AI 怎麼處理？",
+        "example": "先問我；不要自行補上未確認的數字",
+        "required": false,
+        "maxLength": 20000
+      }
+    ],
+    "skill": [
+      {
+        "id": "role",
+        "group": "適用範圍",
+        "section": "適用範圍",
+        "label": "適用對象與使用情境",
+        "question": "你想了解哪個地區、哪一群客人的市場？想靠這次研究決定什麼，主要看哪段時間？",
+        "example": "市場研究員與資料分析師；研究決策者、目標地區、客群與研究期間",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "trigger",
+        "group": "適用範圍",
+        "section": "適用範圍",
+        "label": "用途與觸發時機",
+        "question": "下次你提出什麼要求時，希望 AI 使用這套分析市場的做法？哪些情況不要用？",
+        "example": "使用者需要比較市場、競品或整理研究證據時，協助產出競品比較表、附日期的來源清單與待驗證假設",
+        "required": true,
+        "maxLength": 1024
+      },
+      {
+        "id": "inputs",
+        "group": "輸入與資源",
+        "section": "輸入與資源",
+        "label": "必要資料與可用資源",
+        "question": "手上有調查、網站或同業資料嗎？知道的話請補充資料日期和調查人數，不知道可註明。開始前還需要你提供什麼？",
+        "example": "資料來源、調查時間、樣本數與指標定義；資料不足時先詢問來源",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "task",
+        "group": "執行流程",
+        "section": "執行流程",
+        "label": "可重複的操作步驟",
+        "question": "想先找哪些資料，再怎麼比較？資料缺少或說法不同時，要先問你，還是列出待確認？",
+        "example": "先定研究問題，再蒐集來源、比較並列出限制",
+        "required": true,
+        "maxLength": 20000
+      },
+      {
+        "id": "output",
+        "group": "輸出與驗收",
+        "section": "輸出與驗收",
+        "label": "成果格式與檢查方式",
+        "question": "最後想看比較表還是文字報告？需要列出資料來源、日期和還無法確定的事情嗎？",
+        "example": "競品比較表、附日期的來源清單與待驗證假設；檢查：區分事實與推測；比較口徑一致，缺值不當零",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "ideas",
+        "group": "邊界與例外",
+        "section": "邊界與例外",
+        "label": "限制與失敗處理",
+        "question": "哪些資料可能不完整或不夠可靠？哪些只是猜測，不能直接當成結論？",
+        "example": "不用單一小樣本推論整個市場；不得捏造數據；無法完成時回報缺口，不冒充成功",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "examples",
+        "group": "輸入輸出範例",
+        "section": "輸入輸出範例",
+        "label": "一組輸入與理想輸出",
+        "question": "請舉一個分析市場的情境：你會怎麼請 AI 幫忙？希望它最後給你什麼內容？",
+        "example": "輸入：研究地區與競品名單。輸出：定位比較表、來源及資料缺口",
+        "required": false,
+        "maxLength": 20000
+      }
+    ]
+  },
+  "推廣行銷/行銷顧問": {
+    "core": [
+      {
+        "id": "role",
+        "group": "專案定位",
+        "section": "專案定位",
+        "label": "服務對象與協作方式",
+        "question": "你的公司主要服務誰？現在最想改善的是讓更多人看到、有人詢問，還是有人購買？",
+        "example": "行銷策略顧問與實驗規劃者；企業階段、受眾、營運瓶頸與現有渠道",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "environment",
+        "group": "專案定位",
+        "section": "專案定位",
+        "label": "工作環境與資料位置",
+        "question": "目前在哪些地方宣傳、花多少錢？有觀看、詢問或購買的數字嗎？沒有也可以直接說。",
+        "example": "目前流量、詢問與預約數據、期間及預算上限",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "task",
+        "group": "工作約定",
+        "section": "工作約定",
+        "label": "目標與工作範圍",
+        "question": "這次最想改善什麼、希望多久看到改變？想先做哪些宣傳方式，哪些暫時不做？",
+        "example": "提出提升有效詢問的四週測試計畫",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "workflow",
+        "group": "工作約定",
+        "section": "工作約定",
+        "label": "協作步驟與交付",
+        "question": "你想先試哪個做法？由誰執行、多久看一次結果，再決定要不要繼續？",
+        "example": "先看基準與資料缺口，再排優先級並設計實驗；交付：策略選項、渠道分工、週計畫與衡量指標",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "ideas",
+        "group": "限制與驗收",
+        "section": "限制與驗收",
+        "label": "固定限制與額外關注",
+        "question": "有哪些預算、時間或品牌上的限制？哪些效果不能保證，遇到什麼情況就先停下來？",
+        "example": "區分曝光與有效詢問；不承諾營收或排名成長",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "verification",
+        "group": "限制與驗收",
+        "section": "限制與驗收",
+        "label": "驗收與需確認的變更",
+        "question": "你會用詢問人數、預約數還是銷售額判斷效果？跟哪段時間比較，怎樣決定繼續或調整？",
+        "example": "每個建議有假設、成本、負責人與停止條件；擴大範圍前先確認",
+        "required": false,
+        "maxLength": 20000
+      }
+    ],
+    "memory": [
+      {
+        "id": "task_request",
+        "group": "本次任務",
+        "section": "本次任務",
+        "label": "這次請 AI 做什麼",
+        "question": "針對行銷建議，這一次要 AI 先完成哪件事？",
+        "example": "先設計第一關的玩法，不需要寫程式",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "input_data",
+        "group": "任務資料",
+        "section": "任務資料",
+        "label": "這次要用的資料",
+        "question": "有哪些資料要交給 AI 處理？可貼上內容或註明檔案位置。",
+        "example": "現有草稿、資料表、需求文件或素材位置",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "output_format",
+        "group": "交付要求",
+        "section": "交付要求",
+        "label": "結果要長什麼樣子",
+        "question": "希望 AI 用什麼格式、順序或篇幅交付？",
+        "example": "用表格列出方案，每個方案附三項重點",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "acceptance",
+        "group": "交付要求",
+        "section": "交付要求",
+        "label": "如何判斷結果符合需求",
+        "question": "這次的結果要符合哪些具體條件？",
+        "example": "每項建議都有來源；範例可直接執行",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "missing_info",
+        "group": "缺漏處理",
+        "section": "缺漏處理",
+        "label": "資料不足時怎麼辦",
+        "question": "缺少必要資料或有不確定內容時，希望 AI 怎麼處理？",
+        "example": "先問我；不要自行補上未確認的數字",
+        "required": false,
+        "maxLength": 20000
+      }
+    ],
+    "skill": [
+      {
+        "id": "role",
+        "group": "適用範圍",
+        "section": "適用範圍",
+        "label": "適用對象與使用情境",
+        "question": "你的公司主要服務誰？現在最想改善的是讓更多人看到、有人詢問，還是有人購買？",
+        "example": "行銷策略顧問與實驗規劃者；企業階段、受眾、營運瓶頸與現有渠道",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "trigger",
+        "group": "適用範圍",
+        "section": "適用範圍",
+        "label": "用途與觸發時機",
+        "question": "下次你提出什麼要求時，希望 AI 使用這套行銷顧問的做法？哪些情況不要用？",
+        "example": "使用者提供營運現況並要求渠道與行銷策略時，協助產出策略選項、渠道分工、週計畫與衡量指標",
+        "required": true,
+        "maxLength": 1024
+      },
+      {
+        "id": "inputs",
+        "group": "輸入與資源",
+        "section": "輸入與資源",
+        "label": "必要資料與可用資源",
+        "question": "目前在哪些地方宣傳、花多少錢？有觀看、詢問或購買的數字嗎？沒有也可以直接說。開始前還需要你提供什麼？",
+        "example": "目前流量、詢問與預約數據、期間及預算上限；資料不足時先詢問來源",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "task",
+        "group": "執行流程",
+        "section": "執行流程",
+        "label": "可重複的操作步驟",
+        "question": "你想先試哪個做法？由誰執行、多久看一次結果，再決定要不要繼續？",
+        "example": "先看基準與資料缺口，再排優先級並設計實驗",
+        "required": true,
+        "maxLength": 20000
+      },
+      {
+        "id": "output",
+        "group": "輸出與驗收",
+        "section": "輸出與驗收",
+        "label": "成果格式與檢查方式",
+        "question": "你會用詢問人數、預約數還是銷售額判斷效果？跟哪段時間比較，怎樣決定繼續或調整？",
+        "example": "策略選項、渠道分工、週計畫與衡量指標；檢查：每個建議有假設、成本、負責人與停止條件",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "ideas",
+        "group": "邊界與例外",
+        "section": "邊界與例外",
+        "label": "限制與失敗處理",
+        "question": "有哪些預算、時間或品牌上的限制？哪些效果不能保證，遇到什麼情況就先停下來？",
+        "example": "區分曝光與有效詢問；不承諾營收或排名成長；無法完成時回報缺口，不冒充成功",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "examples",
+        "group": "輸入輸出範例",
+        "section": "輸入輸出範例",
+        "label": "一組輸入與理想輸出",
+        "question": "請舉一個行銷顧問的情境：你會怎麼請 AI 幫忙？希望它最後給你什麼內容？",
+        "example": "輸入：詢問量基準與可用資源。輸出：低成本測試方案與驗收指標",
+        "required": false,
+        "maxLength": 20000
+      }
+    ]
+  },
+  "推廣行銷": {
+    "core": [
+      {
+        "id": "role",
+        "group": "專案定位",
+        "section": "專案定位",
+        "label": "服務對象與協作方式",
+        "question": "推廣行銷主要要幫誰、解決什麼問題？你希望 AI 怎麼協助？",
+        "example": "行銷規劃者；行銷工作的使用者、場合與目前背景",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "environment",
+        "group": "專案定位",
+        "section": "專案定位",
+        "label": "工作環境與資料位置",
+        "question": "做推廣行銷時，有哪些現成資料或指定工具可以用？不知道工具名稱也可以直接描述。",
+        "example": "行銷工作可提供的文件、素材與來源",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "task",
+        "group": "工作約定",
+        "section": "工作約定",
+        "label": "目標與工作範圍",
+        "question": "這次推廣行銷要完成什麼？哪些事情先不做？",
+        "example": "完成一份行銷工作的需求清單；未確認工作先排除",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "workflow",
+        "group": "工作約定",
+        "section": "工作約定",
+        "label": "協作步驟與交付",
+        "question": "推廣行銷想先做什麼、再做什麼？哪些步驟需要先給你確認？",
+        "example": "先釐清需求，再整理交付物並核對；交付：需求清單、結果摘要及待確認事項",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "ideas",
+        "group": "限制與驗收",
+        "section": "限制與驗收",
+        "label": "固定限制與額外關注",
+        "question": "做推廣行銷時，有哪些一定要遵守、不能做，或需要特別注意的事？",
+        "example": "不自行增加需求；缺少的事實標記待確認",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "verification",
+        "group": "限制與驗收",
+        "section": "限制與驗收",
+        "label": "驗收與需確認的變更",
+        "question": "你會怎麼檢查推廣行銷的結果？做到什麼程度才算完成？",
+        "example": "內容可追溯，符合已確認的範圍與格式；擴大範圍前先確認",
+        "required": false,
+        "maxLength": 20000
+      }
+    ],
+    "memory": [
+      {
+        "id": "task_request",
+        "group": "本次任務",
+        "section": "本次任務",
+        "label": "這次請 AI 做什麼",
+        "question": "針對行銷工作，這一次要 AI 先完成哪件事？",
+        "example": "先設計第一關的玩法，不需要寫程式",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "input_data",
+        "group": "任務資料",
+        "section": "任務資料",
+        "label": "這次要用的資料",
+        "question": "有哪些資料要交給 AI 處理？可貼上內容或註明檔案位置。",
+        "example": "現有草稿、資料表、需求文件或素材位置",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "output_format",
+        "group": "交付要求",
+        "section": "交付要求",
+        "label": "結果要長什麼樣子",
+        "question": "希望 AI 用什麼格式、順序或篇幅交付？",
+        "example": "用表格列出方案，每個方案附三項重點",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "acceptance",
+        "group": "交付要求",
+        "section": "交付要求",
+        "label": "如何判斷結果符合需求",
+        "question": "這次的結果要符合哪些具體條件？",
+        "example": "每項建議都有來源；範例可直接執行",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "missing_info",
+        "group": "缺漏處理",
+        "section": "缺漏處理",
+        "label": "資料不足時怎麼辦",
+        "question": "缺少必要資料或有不確定內容時，希望 AI 怎麼處理？",
+        "example": "先問我；不要自行補上未確認的數字",
+        "required": false,
+        "maxLength": 20000
+      }
+    ],
+    "skill": [
+      {
+        "id": "role",
+        "group": "適用範圍",
+        "section": "適用範圍",
+        "label": "適用對象與使用情境",
+        "question": "推廣行銷主要要幫誰、解決什麼問題？你希望 AI 怎麼協助？",
+        "example": "行銷規劃者；行銷工作的使用者、場合與目前背景",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "trigger",
+        "group": "適用範圍",
+        "section": "適用範圍",
+        "label": "用途與觸發時機",
+        "question": "下次你提出什麼要求時，希望 AI 使用這套推廣行銷的做法？哪些情況不要用？",
+        "example": "使用者要求整理行銷工作或執行此流程時，協助產出需求清單、結果摘要及待確認事項",
+        "required": true,
+        "maxLength": 1024
+      },
+      {
+        "id": "inputs",
+        "group": "輸入與資源",
+        "section": "輸入與資源",
+        "label": "必要資料與可用資源",
+        "question": "做推廣行銷時，有哪些現成資料或指定工具可以用？不知道工具名稱也可以直接描述。開始前還需要你提供什麼？",
+        "example": "行銷工作可提供的文件、素材與來源；資料不足時先詢問來源",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "task",
+        "group": "執行流程",
+        "section": "執行流程",
+        "label": "可重複的操作步驟",
+        "question": "推廣行銷想先做什麼、再做什麼？哪些步驟需要先給你確認？",
+        "example": "先釐清需求，再整理交付物並核對",
+        "required": true,
+        "maxLength": 20000
+      },
+      {
+        "id": "output",
+        "group": "輸出與驗收",
+        "section": "輸出與驗收",
+        "label": "成果格式與檢查方式",
+        "question": "你會怎麼檢查推廣行銷的結果？做到什麼程度才算完成？",
+        "example": "需求清單、結果摘要及待確認事項；檢查：內容可追溯，符合已確認的範圍與格式",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "ideas",
+        "group": "邊界與例外",
+        "section": "邊界與例外",
+        "label": "限制與失敗處理",
+        "question": "做推廣行銷時，有哪些一定要遵守、不能做，或需要特別注意的事？",
+        "example": "不自行增加需求；缺少的事實標記待確認；無法完成時回報缺口，不冒充成功",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "examples",
+        "group": "輸入輸出範例",
+        "section": "輸入輸出範例",
+        "label": "一組輸入與理想輸出",
+        "question": "請舉一個推廣行銷的情境：你會怎麼請 AI 幫忙？希望它最後給你什麼內容？",
+        "example": "輸入：行銷工作需求說明。輸出：整理後的待辦與驗收條件",
+        "required": false,
+        "maxLength": 20000
+      }
+    ]
+  }
+}

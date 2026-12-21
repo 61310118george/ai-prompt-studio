@@ -96,6 +96,32 @@ def main():
                 evidence = json.loads(payload['contents'][0]['parts'][0]['text'])['social_evidence']
                 refs = [evidence[0]['snapshot_id']]
                 text = json.dumps({'observations':[{'text':'樣本不足，先測試開頭。','snapshot_ids':refs}],'suggestions':[{'text':'保留事實並加入清楚的行動呼籲。','snapshot_ids':refs}],'optimized':'# 社群貼文任務\n\n保留事實，以繁體中文撰寫貼文並加入行動呼籲。'},ensure_ascii=False)
+            elif '專屬問題設計助手' in instruction:
+                time.sleep(0.12)
+                data = json.loads(payload['contents'][0]['parts'][0]['text'])
+                if data['title'] == '三份文件測試':
+                    received = {item['id']: item['answer'] for item in data['shared_answers']}
+                    assert received == {
+                        'role': '測試用共同角色', 'audience': '第一次使用 AI 的人',
+                        'goal': '建立可重用的三份 AI 協作文件',
+                        'essentials': '需要主題選擇、專屬問題與三份文件輸出',
+                        'examples': '參考目前 App 的文件建立流程',
+                        'constraints': '不得更動未授權檔案',
+                    }
+                    assert '所有未知資料標記待確認' in data['additional_context']
+                    result['shared_answers_reached_ai_transport'] = True
+                documents = {}
+                for kind in data['document_types']:
+                    ids = ['trigger','steps','inputs','output'] if kind == 'skill' else ['role','task','ideas','verification']
+                    documents[kind] = [
+                        {'id':field,'group':f'AI 專屬{kind}規劃','section':f'AI 專屬{kind}規劃',
+                         'label':f'{kind}-{field}','question':f'請補充 {kind} 的 {field}？','required':index < 2,
+                         'suggestions': [{'label':'先確認','text':'先確認需求後執行。'},
+                                         {'label':'先提供草案','text':'先提供草案供確認。'},
+                                         {'label':'待確認','text':'待確認'}]}
+                        for index,field in enumerate(ids)
+                    ]
+                text = json.dumps({'documents':documents}, ensure_ascii=False)
             elif '文件理解確認助手' in instruction:
                 text = json.dumps({'understanding':['你希望整理已確認的需求。'], 'questions':['是否理解正確？請補充範圍。', '有哪些限制需要保留？']}, ensure_ascii=False)
             elif '確認後的文件撰寫助手' in instruction:
@@ -192,10 +218,9 @@ def main():
                     await waitFor(()=>document.getElementById('developerForm'));
                     await waitFor(()=>document.getElementById('startupStatus').hidden);
                     assertNoPageOverflow('prompt initial');
-                    if(document.querySelector('.document-info-label')||!document.getElementById('documentPositioningTitle'))throw Error('Redundant explanation label remained or heading is missing');
-                    for(const card of document.querySelectorAll('.document-positioning-grid article')){
-                      if(card.scrollWidth>card.clientWidth+1)throw Error('Document explanation card content overflow');
-                    }
+                    if(document.getElementById('documentPositioningTitle')||document.querySelector('.document-positioning'))throw Error('Document positioning block should be removed');
+                    const libraryScope=document.querySelector('.library-scope-note');
+                    if(!libraryScope||!libraryScope.textContent.includes('只提供「提示詞 Prompt'))throw Error('Prompt library scope explanation is missing');
                     if(document.querySelectorAll('#navList .nav-button').length!==3)throw Error('Default navigation should contain three entries');
                     if(document.getElementById('creationType-mcp')||document.querySelectorAll('[name="documentType"]').length!==3)throw Error('MCP entry exposed before unlock');
                     if(!document.querySelector('.usage-guide').hidden)throw Error('Whole-prompt AI exposed before unlock');
@@ -244,32 +269,40 @@ def main():
                     document.querySelector('#documentTopics input[value="其他"]').click();
                     if(document.getElementById('documentQuestionArea').hidden)throw Error('Other topic should reveal MCP questions');
                     set('promptTitle','社群資料 MCP');
-                    if(document.querySelectorAll('[data-document-field]').length!==9||!document.getElementById('question-tools').textContent.includes('輸入什麼'))throw Error('MCP guided fields missing');
+                    if(!document.getElementById('documentGeneratedArea').hidden||!document.getElementById('promptBuild').disabled)throw Error('Other MCP fields should wait for AI question generation');
                     if(document.getElementById('promptBuild').textContent.trim()!=='建立 MCP 藍圖'||document.getElementById('promptExport').textContent.trim()!=='輸出 MCP 專案'||document.getElementById('promptContentLabel').textContent.trim()!=='預覽 MCP 規格')throw Error('MCP actions or preview label incorrect');
                     set('promptTitle','');
                     document.getElementById('creationType-document').click();document.getElementById('documentType-memory').click();
                     if(document.getElementById('documentFormArea').hidden)throw Error('Topic selector should appear after choosing a document type');
                     document.querySelector('#documentTopics input[value="其他"]').click();
                     if(document.querySelectorAll('#promptTagOptions input').length||document.getElementById('documentQuestionArea').hidden||!document.getElementById('documentFields').hidden)throw Error('Other should reveal title but no subtopics or untitled fields');
+                    if(document.getElementById('projectIntake').hidden||!document.getElementById('documentGeneratedArea').hidden||!document.getElementById('documentAdditionalContext'))throw Error('Other should show common inputs but hide document questions before AI');
+                    if(!document.getElementById('documentAiWrite').textContent.includes('必要'))throw Error('Other should identify AI question generation as required');
                     document.querySelector('#documentTopics input[value="撰寫企劃"]').click();
                     if(!document.getElementById('documentQuestionArea').hidden)throw Error('Questions appeared before a specific tag was selected');
                     document.querySelector('#promptTagOptions input[value="撰寫文案"]').click();
                     if(document.getElementById('documentQuestionArea').hidden)throw Error('Selected topic and tag did not reveal questions');
+                    if(!document.getElementById('documentAiWrite').textContent.includes('選填'))throw Error('Known tag should keep AI question generation optional');
+                    if(document.getElementById('documentTopicHelp'))throw Error('Removed topic explanation is still visible');
+                    for(const kind of ['core','skill','memory']){
+                      document.getElementById(`documentType-${kind}`).click();
+                      if(document.getElementById('projectIntake').hidden||!document.getElementById('projectIntake-role'))throw Error('Preset document missing shared role input: '+kind);
+                    }
                     document.querySelector('#promptTagOptions input[value="專案企劃"]').click();
                     if(document.querySelectorAll('#promptTagOptions input:checked').length!==1||document.querySelectorAll('#documentTopics input:checked').length!==1)throw Error('Topics must be single selection');
                     document.querySelector('#promptTagOptions input[value="撰寫文案"]').click();
 
                     set('promptTitle','標籤模板驗收');
-                    if(document.getElementById('documentFields').hidden)throw Error('Title should reveal fields');
-                    set('documentField-role','整理公司已確認背景');
-                    const planningQuestion=document.getElementById('question-task').textContent;
+                    if(document.getElementById('documentFields').hidden||document.querySelector('.document-question-group h4').textContent.includes('AI 專屬'))throw Error('Title should reveal fixed template fields before optional AI');
+                    set('documentField-task_request','整理公司已確認背景');
+                    const planningQuestion=document.getElementById('question-task_request').textContent;
                     document.querySelector('#documentTopics input[value="開發程式"]').click();
                     document.querySelector('#promptTagOptions input[value="寫網頁"]').click();
-                    if(document.getElementById('question-task').textContent===planningQuestion||document.getElementById('documentField-role').value)throw Error('Topic questions or isolated answers incorrect');
-                    set('documentField-role','網頁專用角色');
+                    if(document.getElementById('question-task_request').textContent===planningQuestion||document.getElementById('documentField-task_request').value)throw Error('Topic questions or isolated answers incorrect');
+                    set('documentField-task_request','網頁專用背景');
                     document.querySelector('#documentTopics input[value="撰寫企劃"]').click();
                     document.querySelector('#promptTagOptions input[value="撰寫文案"]').click();
-                    if(document.getElementById('documentField-role').value!=='整理公司已確認背景')throw Error('Topic draft not restored');
+                    if(document.getElementById('documentField-task_request').value!=='整理公司已確認背景')throw Error('Topic draft not restored');
 
                     if(document.getElementById('promptBuild').disabled)throw Error('Create prompt should enable after title input');
                     document.getElementById('promptBuild').click();
@@ -501,11 +534,11 @@ def main():
                     document.querySelector('[data-page="prompts"]').click();
                     document.getElementById('promptClear').click();set('promptTitle','項目優化測試');
                     document.getElementById('creationType-document').click();document.getElementById('documentType-memory').click();
-                    document.querySelector('#documentTopics input[value="其他"]').click();
-                    set('documentField-role','測試背景');set('documentField-task','保留對象內容');
+                    document.querySelector('#documentTopics input[value="撰寫企劃"]').click();document.querySelector('#promptTagOptions input[value="撰寫文案"]').click();
+                    set('documentField-task_request','測試背景');set('documentField-input_data','保留進度內容');
                     document.getElementById('promptBuild').click();
                     await waitFor(()=>!document.getElementById('promptStructurePanel').hidden);
-                    const answerOption=[...document.getElementById('promptSectionSelect').options].find(option=>option.textContent.includes('對象與使用情境'));
+                    const answerOption=[...document.getElementById('promptSectionSelect').options].find(option=>option.textContent.includes('這次請 AI 做什麼'));
                     set('promptSectionSelect',answerOption.value);document.getElementById('promptSectionSelect').dispatchEvent(new Event('change'));
                     const beforeSection=document.getElementById('promptContent').value;
                     document.getElementById('sectionOptimize').click();
@@ -537,18 +570,59 @@ def main():
                     stage='document project wizard';
                     document.getElementById('promptClear').click();set('promptTitle','三份文件測試');
                     document.getElementById('creationType-project').click();
-                    if(!document.getElementById('documentQuestionArea').hidden||document.querySelectorAll('[data-project-field]').length!==4)throw Error('Project questions should exist but stay hidden before topic selection');
+                    if(!document.getElementById('documentQuestionArea').hidden||document.querySelectorAll('[data-project-field]').length!==6)throw Error('Project questions should exist but stay hidden before topic selection');
+                    const projectSteps=[...document.querySelectorAll('#documentSteps .document-step')];
+                    if(projectSteps.length!==3||projectSteps[0].disabled||!projectSteps[1].disabled||!projectSteps[2].disabled)throw Error('Project steps should start at core and lock later documents');
+                    if(!document.getElementById('documentStageArea').hidden)throw Error('Project steps should stay hidden before topic selection');
                     document.querySelector('#documentTopics input[value="開發程式"]').click();
                     if(!document.getElementById('documentQuestionArea').hidden)throw Error('Project questions appeared before a specific tag was selected');
                     document.querySelector('#promptTagOptions input[value="開發 app"]').click();
                     assertNoPageOverflow('complete project form');
-                    if(document.querySelectorAll('[data-project-field]').length!==4||document.querySelectorAll('[data-field-ai]').length!==7)throw Error(`Project intake or field AI buttons missing (${document.querySelectorAll('[data-project-field]').length}/${document.querySelectorAll('[data-field-ai]').length})`);
-                    const intakeCards=[...document.querySelectorAll('.project-intake-field')];
-                    if(intakeCards.length!==4||intakeCards.some(card=>!card.querySelector('.project-intake-reason')))throw Error('Project intake purpose explanations missing');
-                    const firstRowTop=intakeCards[0].getBoundingClientRect().top, secondRowTop=intakeCards[2].getBoundingClientRect().top;
-                    if(Math.abs(intakeCards[1].getBoundingClientRect().top-firstRowTop)>1||secondRowTop<=firstRowTop||Math.abs(intakeCards[3].getBoundingClientRect().top-secondRowTop)>1)throw Error('Project intake cards are not aligned in a 2x2 grid');
-                    set('projectIntake-purpose','建立可重用的三份 AI 協作文件');
+                    if(document.getElementById('documentStageArea').hidden||!(document.getElementById('documentAiWrite').compareDocumentPosition(document.getElementById('documentSteps'))&Node.DOCUMENT_POSITION_FOLLOWING)||!(document.getElementById('documentSteps').compareDocumentPosition(document.getElementById('documentFields'))&Node.DOCUMENT_POSITION_FOLLOWING))throw Error('Document steps should appear below shared AI inputs and above dedicated questions');
+                    if(!document.getElementById('documentAiWrite').textContent.includes('選填')||document.querySelector('.document-question-group h4').textContent.includes('AI 專屬'))throw Error('Known project tag should start with fixed questions before optional AI');
+                    if(document.querySelectorAll('[data-project-field]').length!==6||document.querySelectorAll('[data-field-ai]').length!==5)throw Error(`Project intake or field AI buttons missing (${document.querySelectorAll('[data-project-field]').length}/${document.querySelectorAll('[data-field-ai]').length})`);
+                    const intakeFields=[...document.querySelectorAll('.project-intake-field')];
+                    if(intakeFields.length!==6||document.querySelector('.project-intake-reason'))throw Error('Project intake should have six simple questions without reason text');
+                    const intakeLeft=intakeFields[0].getBoundingClientRect().left,intakeWidth=intakeFields[0].getBoundingClientRect().width;
+                    if(intakeFields.some((field,index)=>Math.abs(field.getBoundingClientRect().left-intakeLeft)>1||Math.abs(field.getBoundingClientRect().width-intakeWidth)>1||(index&&field.getBoundingClientRect().top<=intakeFields[index-1].getBoundingClientRect().top)))throw Error('Project intake is not a single-column form');
+                    set('projectIntake-goal','建立可重用的三份 AI 協作文件');
+                    set('projectIntake-role','測試用共同角色');
+                    set('projectIntake-audience','第一次使用 AI 的人');
+                    set('projectIntake-essentials','需要主題選擇、專屬問題與三份文件輸出');
+                    set('projectIntake-examples','參考目前 App 的文件建立流程');
+                    set('projectIntake-constraints','不得更動未授權檔案');
+                    set('documentAdditionalContext','- 不得更動未授權檔案\\n- 所有未知資料標記待確認');
+                    stage='direct AI question generation';
+                    document.getElementById('documentAiWrite').click();
+                    if(document.getElementById('documentQuestionLoading').hidden||!document.getElementById('documentGeneratedArea').hidden)throw Error('Fixed questions should be replaced by loading state during AI generation');
+                    await waitFor(()=>document.getElementById('documentAiMessage').textContent.includes('直接更新到下方'));
+                    if(document.querySelector('.document-ai-dialog').open||document.getElementById('documentGeneratedArea').hidden||!document.getElementById('documentQuestionLoading').hidden)throw Error('Main AI writing should update inline without a popup');
+                    if(document.querySelectorAll('#documentSteps .document-step').length!==3||!document.querySelector('.document-question-group h4').textContent.includes('AI 專屬core'))throw Error('AI did not replace all project questionnaires');
+                    if([...document.querySelectorAll('#documentSteps .document-step')].some(button=>button.textContent.includes('✓')))throw Error('AI generation must not mark documents complete');
                     if(!document.querySelector('[data-field-ai="role"]').disabled)throw Error('Empty correction should be disabled');
+                    stage='answer suggestion controls';
+                    const answerField=document.getElementById('documentField-role');
+                    const answerArea=answerField.closest('.document-field');
+                    const choices=answerArea.querySelectorAll('[data-answer-suggestion]');
+                    const undo=answerArea.querySelector('[data-answer-undo]');
+                    if(choices.length!==3||answerField.value)throw Error('Suggestions missing or auto-filled');
+                    choices[0].click();
+                    if(answerField.value!=='先確認需求後執行。')throw Error('Suggestion did not fill');
+                    choices[1].click();
+                    if(answerField.value!=='先提供草案供確認。')throw Error('Unedited selection not replaceable');
+                    undo.click();
+                    if(answerField.value!=='先確認需求後執行。')throw Error('Undo did not restore first choice');
+                    set('documentField-role','我的手寫內容');choices[1].click();
+                    if(answerField.value!=='我的手寫內容'||answerArea.querySelector('.answer-suggestion-conflict').hidden)throw Error('Manual text was overwritten');
+                    answerArea.querySelector('[data-answer-append]').click();
+                    if(answerField.value!=='我的手寫內容\\n先提供草案供確認。')throw Error('Append lost text');
+                    undo.click();
+                    if(answerField.value!=='我的手寫內容')throw Error('Append undo lost original');
+                    choices[0].click();answerArea.querySelector('[data-answer-replace]').click();
+                    if(answerField.value!=='先確認需求後執行。')throw Error('Explicit replacement failed');
+                    undo.click();
+                    if(answerField.value!=='我的手寫內容')throw Error('Replacement undo lost original');
+                    assertNoPageOverflow('AI answer suggestions');
                     set('documentField-role','協助我整理需求');
                     stage='correction understanding';
                     document.querySelector('[data-field-ai="role"]').click();
@@ -579,35 +653,33 @@ def main():
                     document.getElementById('documentAiApply').click();
                     if(!document.getElementById('documentField-role').value.includes('協助整理'))throw Error('Field AI not applied');
                     document.getElementById('documentNext').click();
-                    if(!document.getElementById('documentField-role'))throw Error('Memory step missing');
-                    document.getElementById('documentAiWrite').click();
-                    stage='writing understanding';
-                    await waitFor(()=>document.querySelector('.document-ai-dialog').open);
-                    if(!document.getElementById('documentAiHeading').textContent.includes('輔助撰寫'))throw Error('Wrong writing mode');
-                    document.querySelectorAll('[data-ai-answer]').forEach(input=>{input.value='請保留背景，不確定的待確認';input.dispatchEvent(new Event('input'));});
-                    document.getElementById('documentAiCompose').click();
-                    stage='writing compose';
-                    await waitFor(()=>!document.getElementById('documentAiReview').hidden);
-                    if(document.getElementById('documentField-role').value)throw Error('Writing applied without confirmation');
-                    document.getElementById('documentAiApply').click();
-                    if(!document.getElementById('documentField-ideas').value.includes('協助整理'))throw Error('Writing did not populate all fields');
+                    if(!document.getElementById('documentField-role')||!document.querySelector('[data-stage="core"]').textContent.includes('✓'))throw Error('Core completion did not advance to memory with a checkmark');
+                    document.querySelector('[data-stage="core"]').click();
+                    if(document.querySelector('[data-stage="core"]').textContent.includes('✓')||!document.querySelector('[data-stage="memory"]').disabled)throw Error('Returning to core should cancel its checkmark and lock later steps');
+                    if(!document.getElementById('documentField-role').value.includes('協助整理'))throw Error('Switch lost core field');
+                    document.getElementById('documentNext').click();
                     set('documentField-role','這是已確認的公司背景');document.getElementById('documentNext').click();
-                    set('documentField-trigger','使用者要求整理需求時');set('documentField-task','先確認資料，再列出結果');
+                    set('documentField-trigger','使用者要求整理需求時');set('documentField-steps','先確認資料，再列出結果');
                     document.getElementById('documentNext').click();
                     if(!document.getElementById('promptContent').value.startsWith('---'))throw Error('Skill metadata missing');
+                    if([...document.querySelectorAll('#documentSteps .document-step')].some(button=>!button.textContent.includes('✓')))throw Error('All completed documents should show checkmarks');
                     document.querySelector('[data-stage="core"]').click();
-                    if(!document.getElementById('documentField-role').value.includes('協助整理'))throw Error('Switch lost core field');
+                    if(document.querySelector('[data-stage="core"]').textContent.includes('✓'))throw Error('Returning to a completed document should cancel its checkmark');
                     set('documentField-ideas','不得更動未授權的檔案');
-                    document.getElementById('promptBuild').click();
+                    document.getElementById('documentNext').click();
+                    document.getElementById('documentNext').click();
+                    document.getElementById('documentNext').click();
+                    if([...document.querySelectorAll('#documentSteps .document-step')].some(button=>!button.textContent.includes('✓')))throw Error('Reconfirmed documents should restore all checkmarks');
                     document.getElementById('promptSaveDraft').click();
                     await waitFor(async()=>Boolean((await window.pywebview.api.load_prompt_draft(project)).data?.document_state?.mode==='project'));
                     const projectDraft=(await window.pywebview.api.load_prompt_draft(project)).data;
                     if(!projectDraft.document_state.documents.skill.content.includes('name:'))throw Error('Project draft lost skill');
+                    if(projectDraft.document_state.documents.core.aiSchema[0].suggestions.length!==3)throw Error('Draft lost suggestions');
                     document.getElementById('promptClear').click();
                     await waitFor(()=>document.getElementById('promptTitle').value==='');
                     document.getElementById('chooseRootButton').click();
                     await waitFor(()=>document.getElementById('creationType-project').checked);
-                    if(!document.getElementById('documentField-ideas').value.includes('未授權'))throw Error('Project draft restore lost fields');
+                    if(!document.getElementById('documentField-trigger').value.includes('使用者要求')||!document.getElementById('documentAdditionalContext').value.includes('未知資料'))throw Error('Project draft restore lost AI schema, fields, or additional context');
                     document.getElementById('promptExport').click();
                     await waitFor(()=>document.getElementById('toast').textContent.includes('已輸出專案'));
                     stage='popup backdrop dismissal';
@@ -634,7 +706,10 @@ def main():
                         if value.get('project_export'):
                             exported = temp / '三份文件測試'
                             assert (exported / 'AGENTS.md').is_file()
-                            assert (exported / 'memory' / 'CONTEXT.md').is_file()
+                            assert (exported / 'PROMPT.md').is_file()
+                            assert '測試用共同角色' in (exported / 'AGENTS.md').read_text()
+                            assert '測試用共同角色' not in (exported / 'PROMPT.md').read_text()
+                            assert '(AGENTS.md)' in (exported / 'PROMPT.md').read_text()
                             assert (exported / '.agents' / 'skills' / 'project-workflow' / 'SKILL.md').is_file()
                         break
                     if time.monotonic() > deadline:

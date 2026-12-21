@@ -15,7 +15,7 @@ def documents(name='project-workflow'):
 
 def test_export_links_unicode_collision_and_preserves_existing(tmp_path):
     files = project_files(documents())
-    assert 'memory/CONTEXT.md' in files['AGENTS.md']
+    assert 'PROMPT.md' in files['AGENTS.md']
     assert '.agents/skills/project-workflow/SKILL.md' in files['AGENTS.md']
     first = write_project(tmp_path, '中文專案', files)
     second = write_project(tmp_path, '中文專案', files)

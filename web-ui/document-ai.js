@@ -1,6 +1,7 @@
 import { fieldsFor } from './document-catalog.js';
+import { questionRequest, clarificationRequest } from './document-ai-request.js';
 
-export function mountDocumentAi({bridge, snapshot, onApply, status, busyChanged}) {
+export function mountDocumentAi({bridge, snapshot, onApply, onQuestions, status, busyChanged, questionBusyChanged=()=>{}}) {
   const dialog=document.createElement('dialog');
   dialog.className='section-ai-dialog document-ai-dialog';
   dialog.innerHTML=`<form method="dialog"><div class="section-ai-heading"><h3 id="documentAiHeading"></h3><button class="button secondary compact-button" value="cancel" aria-label="關閉">×</button></div>
@@ -30,8 +31,7 @@ export function mountDocumentAi({bridge, snapshot, onApply, status, busyChanged}
     if(mode==='revise'&&!content.trim()){status.textContent='請先填寫要修正的欄位內容。';return;}
     const disclosure=mode==='revise'?'標題、標籤、專案共用資訊與這一欄的內容':'標題、標籤、文件類型與已填的專案共用資訊';
     if(!window.confirm(`將${disclosure}傳送至 Gemini，分析理解並產生確認問題？不傳送其他文件，可能產生 API 費用。`))return;
-    request={mode,field_id:fieldId,schema_version:source.schema_version,major:source.major,minor:source.minor,title:source.title,tags:source.tags,document_type:source.document_type,
-      guidance:source.guidance,project_context:source.project_context||'',content:mode==='revise'?content:'',consent:true};
+    request = clarificationRequest(source, mode, fieldId);
     const generation=++epoch;clearResult();setBusy(true);status.textContent='AI 正在分析理解與確認問題…';
     try{
       const data=response(await bridge.call('clarify_document',request));
@@ -50,6 +50,20 @@ export function mountDocumentAi({bridge, snapshot, onApply, status, busyChanged}
       $('documentAiStatus').textContent='';status.textContent='';dialog.showModal();
     }catch(error){if(generation===epoch)status.textContent=error.message;}
     finally{setBusy(false);}
+  };
+  const generateQuestions=async()=>{
+    if(busy)return;
+    source=snapshot();
+    if(!source.title.trim()){status.textContent='請先輸入標題。';return;}
+    const generation=++epoch;clearResult();questionBusyChanged(true);setBusy(true);status.textContent='AI 正在依共用資訊設計專屬問題…';
+    try{
+      const data=response(await bridge.call('generate_document_questions', questionRequest(source)));
+      if(generation!==epoch)return;
+      if(!unchanged())throw Error('內容已變更，已捨棄舊結果，請重新點擊 AI。');
+      onQuestions(data.documents);
+      status.textContent='AI 專屬問題已直接更新到下方，請逐題填寫並確認。';
+    }catch(error){if(generation===epoch)status.textContent=error.message;}
+    finally{setBusy(false);questionBusyChanged(false);}
   };
   $('documentAiCompose').onclick=async()=>{
     if(busy)return;
@@ -88,5 +102,5 @@ export function mountDocumentAi({bridge, snapshot, onApply, status, busyChanged}
     if(!unchanged()){clearResult();$('documentAiStatus').textContent='原文已變更，請重新分析。';return;}
     onApply(result);cancel();dialog.close();status.textContent='已套用至表單；請建立提示詞更新預覽並儲存。';
   };
-  return {start};
+  return {start,generateQuestions};
 }

@@ -8,6 +8,7 @@ import pytest
 
 from ai_memory_app.services.cloud_advisor import CloudAdvisor, NoRedirect
 from ai_memory_app.services.credential_store import LocalCredentialStore
+from ai_memory_app.services.document_assistance import parse_result
 
 
 class MemoryCredentialStore:
@@ -83,6 +84,81 @@ def document_request(**changes):
 
 def json_reply(value):
     return io.BytesIO(json.dumps({'candidates': [{'content': {'parts': [{'text': json.dumps(value, ensure_ascii=False)}]}}]}).encode())
+
+
+def generated_fields(kind):
+    ids = ['trigger', 'steps', 'inputs', 'output'] if kind == 'skill' else ['purpose', 'rules', 'workflow', 'verification']
+    return [{'id': key, 'group': f'{kind} 分組', 'section': f'{kind} 章節',
+             'label': key, 'question': f'請回答 {kind} 的 {key}？', 'required': True} for key in ids]
+
+
+def question_request(**changes):
+    return {'consent': True, 'title': '自訂專案', 'tags': '其他',
+            'major': '其他', 'minor': '', 'guidance': '',
+            'project_context': '目標：協助初學者',
+            'additional_context': '- 不可捏造資訊',
+            'document_types': ['core', 'memory', 'skill'], **changes}
+
+
+def test_generate_document_questions_is_structured_and_multi_document(advisor):
+    def fake(req, **kwargs):
+        payload = json.loads(req.data)
+        assert payload['generationConfig']['responseMimeType'] == 'application/json'
+        data = json.loads(payload['contents'][0]['parts'][0]['text'])
+        assert data['document_types'] == ['core', 'memory', 'skill']
+        assert data['additional_context'] == '- 不可捏造資訊'
+        assert set(data['base_field_specs']) == {'core', 'memory', 'skill'}
+        assert '專屬問題設計助手' in payload['systemInstruction']['parts'][0]['text']
+        return json_reply({'documents': {kind: generated_fields(kind) for kind in data['document_types']}})
+    advisor._open = fake
+    result = advisor.generate_document_questions(question_request())
+    assert set(result['documents']) == {'core', 'memory', 'skill'}
+    assert result['documents']['core'][0]['aiGenerated'] is True
+    assert {field['id'] for field in result['documents']['skill']} >= {'trigger', 'steps'}
+
+
+@pytest.mark.parametrize('text', [
+    '```json\n{"documents": {}}\n```',
+    '以下是結果：\n{"documents": {}}\n請確認。',
+    json.dumps('{"documents": {}}'),
+])
+def test_document_json_parser_accepts_common_gemini_wrappers(text):
+    assert parse_result(text) == {'documents': {}}
+
+
+@pytest.mark.parametrize('text', ['', '只有說明文字', '```json\n{"documents":\n```'])
+def test_document_json_parser_rejects_missing_or_incomplete_json(text):
+    with pytest.raises(ValueError, match='JSON'):
+        parse_result(text)
+
+
+@pytest.mark.parametrize('changes', [
+    {'consent': False}, {'title': ''}, {'document_types': []},
+    {'document_types': ['core', 'core']}, {'document_types': ['project']},
+    {'additional_context': 'password: secret-value'},
+])
+def test_generate_document_questions_rejects_invalid_input_before_or_during_transport(advisor, changes):
+    advisor._open = lambda *a, **kw: pytest.fail('Must not send')
+    with pytest.raises(ValueError):
+        advisor.generate_document_questions(question_request(**changes))
+
+
+@pytest.mark.parametrize('documents', [
+    {'core': generated_fields('core')},
+    {'core': generated_fields('core')[:3], 'memory': generated_fields('memory'), 'skill': generated_fields('skill')},
+    {'core': [{**field, 'id': 'Unsafe-ID'} if index == 0 else field for index, field in enumerate(generated_fields('core'))],
+     'memory': generated_fields('memory'), 'skill': generated_fields('skill')},
+    {'core': generated_fields('core'), 'memory': generated_fields('memory'),
+     'skill': [field for field in generated_fields('skill') if field['id'] != 'steps']},
+    {'core': generated_fields('core'),
+     'memory': [{**field, 'question': generated_fields('core')[0]['question']} if index == 0 else field
+                for index, field in enumerate(generated_fields('memory'))],
+     'skill': generated_fields('skill')},
+])
+def test_generate_document_questions_rejects_bad_model_output(advisor, documents):
+    advisor._open = lambda *a, **kw: json_reply({'documents': documents})
+    with pytest.raises(ValueError):
+        advisor.generate_document_questions(question_request())
 
 
 def test_clarification_is_structured_and_scoped(advisor):
@@ -331,7 +407,7 @@ def test_topic_specific_ai_schema_and_question_context(advisor, kind):
     def clarify(req, **kwargs):
         data = json.loads(json.loads(req.data)['contents'][0]['parts'][0]['text'])
         assert data['field_spec'] == spec
-        assert '同業資料' in str(data['field_spec'])
+        assert any(word in str(data['field_spec']) for word in ('市場', '同業', '研究'))
         return json_reply({'understanding':['研究市場'], 'questions':['研究哪個地區？']})
     advisor._open = clarify
     review = advisor.clarify_document(request)

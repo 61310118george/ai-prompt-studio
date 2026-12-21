@@ -1,0 +1,566 @@
+{
+  "撰寫企劃/撰寫文案": {
+    "core": [
+      {
+        "id": "role",
+        "group": "專案定位",
+        "section": "專案定位",
+        "label": "服務對象與協作方式",
+        "question": "這份文字要給誰看、用在哪裡？你希望用它提案、解釋事情，還是整理重點？",
+        "example": "內容編輯與提案撰寫者；文件讀者、使用場合與閱讀程度",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "environment",
+        "group": "專案定位",
+        "section": "專案定位",
+        "label": "工作環境與資料位置",
+        "question": "有可以參考的文件、訪談或舊稿嗎？哪些內容已經確認，可以直接使用？",
+        "example": "訪談紀錄、產品資料、既有稿件與參考來源",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "task",
+        "group": "工作約定",
+        "section": "工作約定",
+        "label": "目標與工作範圍",
+        "question": "最想讓讀者理解什麼？希望寫多長、包含哪些重點，看完後做什麼？",
+        "example": "將內訓資料整理為提案摘要，不撰寫廣告",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "workflow",
+        "group": "工作約定",
+        "section": "工作約定",
+        "label": "協作步驟與交付",
+        "question": "你想先確認大綱，還是先看一版草稿？哪些內容需要先查證或請人看過？",
+        "example": "先核對素材，再整理大綱、撰稿與校對；交付：一頁摘要，含問題、建議與下一步",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "ideas",
+        "group": "限制與驗收",
+        "section": "限制與驗收",
+        "label": "固定限制與額外關注",
+        "question": "希望文字親切、正式，還是簡短直接？有哪些詞不能用、資料不能公開，或原句不能改？",
+        "example": "不捏造案例或引言；專有名詞須一致",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "verification",
+        "group": "限制與驗收",
+        "section": "限制與驗收",
+        "label": "驗收與需確認的變更",
+        "question": "文章有哪些重點一定要寫到？長度、格式有什麼要求，最後由誰確認？",
+        "example": "主張有依據、段落清楚、符合字數與語氣；擴大範圍前先確認",
+        "required": false,
+        "maxLength": 20000
+      }
+    ],
+    "memory": [
+      {
+        "id": "task_request",
+        "group": "本次任務",
+        "section": "本次任務",
+        "label": "這次請 AI 做什麼",
+        "question": "針對企劃文案，這一次要 AI 先完成哪件事？",
+        "example": "先設計第一關的玩法，不需要寫程式",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "input_data",
+        "group": "任務資料",
+        "section": "任務資料",
+        "label": "這次要用的資料",
+        "question": "有哪些資料要交給 AI 處理？可貼上內容或註明檔案位置。",
+        "example": "現有草稿、資料表、需求文件或素材位置",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "output_format",
+        "group": "交付要求",
+        "section": "交付要求",
+        "label": "結果要長什麼樣子",
+        "question": "希望 AI 用什麼格式、順序或篇幅交付？",
+        "example": "用表格列出方案，每個方案附三項重點",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "acceptance",
+        "group": "交付要求",
+        "section": "交付要求",
+        "label": "如何判斷結果符合需求",
+        "question": "這次的結果要符合哪些具體條件？",
+        "example": "每項建議都有來源；範例可直接執行",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "missing_info",
+        "group": "缺漏處理",
+        "section": "缺漏處理",
+        "label": "資料不足時怎麼辦",
+        "question": "缺少必要資料或有不確定內容時，希望 AI 怎麼處理？",
+        "example": "先問我；不要自行補上未確認的數字",
+        "required": false,
+        "maxLength": 20000
+      }
+    ],
+    "skill": [
+      {
+        "id": "role",
+        "group": "適用範圍",
+        "section": "適用範圍",
+        "label": "適用對象與使用情境",
+        "question": "這份文字要給誰看、用在哪裡？你希望用它提案、解釋事情，還是整理重點？",
+        "example": "內容編輯與提案撰寫者；文件讀者、使用場合與閱讀程度",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "trigger",
+        "group": "適用範圍",
+        "section": "適用範圍",
+        "label": "用途與觸發時機",
+        "question": "下次你提出什麼要求時，希望 AI 使用這套撰寫文案的做法？哪些情況不要用？",
+        "example": "使用者提供素材並要求整理企劃文字或潤稿時，協助產出一頁摘要，含問題、建議與下一步",
+        "required": true,
+        "maxLength": 1024
+      },
+      {
+        "id": "inputs",
+        "group": "輸入與資源",
+        "section": "輸入與資源",
+        "label": "必要資料與可用資源",
+        "question": "有可以參考的文件、訪談或舊稿嗎？哪些內容已經確認，可以直接使用？開始前還需要你提供什麼？",
+        "example": "訪談紀錄、產品資料、既有稿件與參考來源；資料不足時先詢問來源",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "task",
+        "group": "執行流程",
+        "section": "執行流程",
+        "label": "可重複的操作步驟",
+        "question": "你想先確認大綱，還是先看一版草稿？哪些內容需要先查證或請人看過？",
+        "example": "先核對素材，再整理大綱、撰稿與校對",
+        "required": true,
+        "maxLength": 20000
+      },
+      {
+        "id": "output",
+        "group": "輸出與驗收",
+        "section": "輸出與驗收",
+        "label": "成果格式與檢查方式",
+        "question": "文章有哪些重點一定要寫到？長度、格式有什麼要求，最後由誰確認？",
+        "example": "一頁摘要，含問題、建議與下一步；檢查：主張有依據、段落清楚、符合字數與語氣",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "ideas",
+        "group": "邊界與例外",
+        "section": "邊界與例外",
+        "label": "限制與失敗處理",
+        "question": "希望文字親切、正式，還是簡短直接？有哪些詞不能用、資料不能公開，或原句不能改？",
+        "example": "不捏造案例或引言；專有名詞須一致；無法完成時回報缺口，不冒充成功",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "examples",
+        "group": "輸入輸出範例",
+        "section": "輸入輸出範例",
+        "label": "一組輸入與理想輸出",
+        "question": "請舉一個撰寫文案的情境：你會怎麼請 AI 幫忙？希望它最後給你什麼內容？",
+        "example": "輸入：會議重點。輸出：含現況、建議、待確認事項的一頁提案",
+        "required": false,
+        "maxLength": 20000
+      }
+    ]
+  },
+  "撰寫企劃/專案企劃": {
+    "core": [
+      {
+        "id": "role",
+        "group": "專案定位",
+        "section": "專案定位",
+        "label": "服務對象與協作方式",
+        "question": "這個企劃想解決誰的什麼問題？由誰決定、誰一起執行？",
+        "example": "專案經理與提案顧問；決策者、合作對象、現況問題與專案背景",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "environment",
+        "group": "專案定位",
+        "section": "專案定位",
+        "label": "工作環境與資料位置",
+        "question": "目前有多少時間、人手和預算？有舊企劃或其他資料可以參考嗎？還不確定的可以註明。",
+        "example": "需求清單、可用資源、預算依據與時程資料",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "task",
+        "group": "工作約定",
+        "section": "工作約定",
+        "label": "目標與工作範圍",
+        "question": "這次要完成什麼成果？哪些先不做？看到什麼改變，你會覺得有達到目標？",
+        "example": "規劃門市預約流程改善；不包含新店展店",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "workflow",
+        "group": "工作約定",
+        "section": "工作約定",
+        "label": "協作步驟與交付",
+        "question": "工作想分成哪幾個階段？各由誰負責、什麼時候完成，哪些要先給你確認？",
+        "example": "先定問題與範圍，再拆工作、評估風險與驗收；交付：含目標、里程碑、負責人、成本與風險的企劃",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "ideas",
+        "group": "限制與驗收",
+        "section": "限制與驗收",
+        "label": "固定限制與額外關注",
+        "question": "有哪些費用不能超過、事情不能改？可能遇到什麼困難，改計畫前要先問誰？",
+        "example": "未知預算與日期標待確認，不自行承諾",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "verification",
+        "group": "限制與驗收",
+        "section": "限制與驗收",
+        "label": "驗收與需確認的變更",
+        "question": "最後由誰檢查成果、怎樣才算完成？時間或人手不夠時，希望怎麼處理？",
+        "example": "每項交付有負責人與驗收方式；估算有依據；擴大範圍前先確認",
+        "required": false,
+        "maxLength": 20000
+      }
+    ],
+    "memory": [
+      {
+        "id": "task_request",
+        "group": "本次任務",
+        "section": "本次任務",
+        "label": "這次請 AI 做什麼",
+        "question": "針對專案計畫，這一次要 AI 先完成哪件事？",
+        "example": "先設計第一關的玩法，不需要寫程式",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "input_data",
+        "group": "任務資料",
+        "section": "任務資料",
+        "label": "這次要用的資料",
+        "question": "有哪些資料要交給 AI 處理？可貼上內容或註明檔案位置。",
+        "example": "現有草稿、資料表、需求文件或素材位置",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "output_format",
+        "group": "交付要求",
+        "section": "交付要求",
+        "label": "結果要長什麼樣子",
+        "question": "希望 AI 用什麼格式、順序或篇幅交付？",
+        "example": "用表格列出方案，每個方案附三項重點",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "acceptance",
+        "group": "交付要求",
+        "section": "交付要求",
+        "label": "如何判斷結果符合需求",
+        "question": "這次的結果要符合哪些具體條件？",
+        "example": "每項建議都有來源；範例可直接執行",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "missing_info",
+        "group": "缺漏處理",
+        "section": "缺漏處理",
+        "label": "資料不足時怎麼辦",
+        "question": "缺少必要資料或有不確定內容時，希望 AI 怎麼處理？",
+        "example": "先問我；不要自行補上未確認的數字",
+        "required": false,
+        "maxLength": 20000
+      }
+    ],
+    "skill": [
+      {
+        "id": "role",
+        "group": "適用範圍",
+        "section": "適用範圍",
+        "label": "適用對象與使用情境",
+        "question": "這個企劃想解決誰的什麼問題？由誰決定、誰一起執行？",
+        "example": "專案經理與提案顧問；決策者、合作對象、現況問題與專案背景",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "trigger",
+        "group": "適用範圍",
+        "section": "適用範圍",
+        "label": "用途與觸發時機",
+        "question": "下次你提出什麼要求時，希望 AI 使用這套專案企劃的做法？哪些情況不要用？",
+        "example": "使用者需要從需求整理可執行專案計畫時，協助產出含目標、里程碑、負責人、成本與風險的企劃",
+        "required": true,
+        "maxLength": 1024
+      },
+      {
+        "id": "inputs",
+        "group": "輸入與資源",
+        "section": "輸入與資源",
+        "label": "必要資料與可用資源",
+        "question": "目前有多少時間、人手和預算？有舊企劃或其他資料可以參考嗎？還不確定的可以註明。開始前還需要你提供什麼？",
+        "example": "需求清單、可用資源、預算依據與時程資料；資料不足時先詢問來源",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "task",
+        "group": "執行流程",
+        "section": "執行流程",
+        "label": "可重複的操作步驟",
+        "question": "工作想分成哪幾個階段？各由誰負責、什麼時候完成，哪些要先給你確認？",
+        "example": "先定問題與範圍，再拆工作、評估風險與驗收",
+        "required": true,
+        "maxLength": 20000
+      },
+      {
+        "id": "output",
+        "group": "輸出與驗收",
+        "section": "輸出與驗收",
+        "label": "成果格式與檢查方式",
+        "question": "最後由誰檢查成果、怎樣才算完成？時間或人手不夠時，希望怎麼處理？",
+        "example": "含目標、里程碑、負責人、成本與風險的企劃；檢查：每項交付有負責人與驗收方式；估算有依據",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "ideas",
+        "group": "邊界與例外",
+        "section": "邊界與例外",
+        "label": "限制與失敗處理",
+        "question": "有哪些費用不能超過、事情不能改？可能遇到什麼困難，改計畫前要先問誰？",
+        "example": "未知預算與日期標待確認，不自行承諾；無法完成時回報缺口，不冒充成功",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "examples",
+        "group": "輸入輸出範例",
+        "section": "輸入輸出範例",
+        "label": "一組輸入與理想輸出",
+        "question": "請舉一個專案企劃的情境：你會怎麼請 AI 幫忙？希望它最後給你什麼內容？",
+        "example": "輸入：改善預約流程需求。輸出：工作拆解、里程碑及風險表",
+        "required": false,
+        "maxLength": 20000
+      }
+    ]
+  },
+  "撰寫企劃": {
+    "core": [
+      {
+        "id": "role",
+        "group": "專案定位",
+        "section": "專案定位",
+        "label": "服務對象與協作方式",
+        "question": "撰寫企劃主要要幫誰、解決什麼問題？你希望 AI 怎麼協助？",
+        "example": "企劃撰寫者；企劃工作的使用者、場合與目前背景",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "environment",
+        "group": "專案定位",
+        "section": "專案定位",
+        "label": "工作環境與資料位置",
+        "question": "做撰寫企劃時，有哪些現成資料或指定工具可以用？不知道工具名稱也可以直接描述。",
+        "example": "企劃工作可提供的文件、素材與來源",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "task",
+        "group": "工作約定",
+        "section": "工作約定",
+        "label": "目標與工作範圍",
+        "question": "這次撰寫企劃要完成什麼？哪些事情先不做？",
+        "example": "完成一份企劃工作的需求清單；未確認工作先排除",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "workflow",
+        "group": "工作約定",
+        "section": "工作約定",
+        "label": "協作步驟與交付",
+        "question": "撰寫企劃想先做什麼、再做什麼？哪些步驟需要先給你確認？",
+        "example": "先釐清需求，再整理交付物並核對；交付：需求清單、結果摘要及待確認事項",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "ideas",
+        "group": "限制與驗收",
+        "section": "限制與驗收",
+        "label": "固定限制與額外關注",
+        "question": "做撰寫企劃時，有哪些一定要遵守、不能做，或需要特別注意的事？",
+        "example": "不自行增加需求；缺少的事實標記待確認",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "verification",
+        "group": "限制與驗收",
+        "section": "限制與驗收",
+        "label": "驗收與需確認的變更",
+        "question": "你會怎麼檢查撰寫企劃的結果？做到什麼程度才算完成？",
+        "example": "內容可追溯，符合已確認的範圍與格式；擴大範圍前先確認",
+        "required": false,
+        "maxLength": 20000
+      }
+    ],
+    "memory": [
+      {
+        "id": "task_request",
+        "group": "本次任務",
+        "section": "本次任務",
+        "label": "這次請 AI 做什麼",
+        "question": "針對企劃文件，這一次要 AI 先完成哪件事？",
+        "example": "先設計第一關的玩法，不需要寫程式",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "input_data",
+        "group": "任務資料",
+        "section": "任務資料",
+        "label": "這次要用的資料",
+        "question": "有哪些資料要交給 AI 處理？可貼上內容或註明檔案位置。",
+        "example": "現有草稿、資料表、需求文件或素材位置",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "output_format",
+        "group": "交付要求",
+        "section": "交付要求",
+        "label": "結果要長什麼樣子",
+        "question": "希望 AI 用什麼格式、順序或篇幅交付？",
+        "example": "用表格列出方案，每個方案附三項重點",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "acceptance",
+        "group": "交付要求",
+        "section": "交付要求",
+        "label": "如何判斷結果符合需求",
+        "question": "這次的結果要符合哪些具體條件？",
+        "example": "每項建議都有來源；範例可直接執行",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "missing_info",
+        "group": "缺漏處理",
+        "section": "缺漏處理",
+        "label": "資料不足時怎麼辦",
+        "question": "缺少必要資料或有不確定內容時，希望 AI 怎麼處理？",
+        "example": "先問我；不要自行補上未確認的數字",
+        "required": false,
+        "maxLength": 20000
+      }
+    ],
+    "skill": [
+      {
+        "id": "role",
+        "group": "適用範圍",
+        "section": "適用範圍",
+        "label": "適用對象與使用情境",
+        "question": "撰寫企劃主要要幫誰、解決什麼問題？你希望 AI 怎麼協助？",
+        "example": "企劃撰寫者；企劃工作的使用者、場合與目前背景",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "trigger",
+        "group": "適用範圍",
+        "section": "適用範圍",
+        "label": "用途與觸發時機",
+        "question": "下次你提出什麼要求時，希望 AI 使用這套撰寫企劃的做法？哪些情況不要用？",
+        "example": "使用者要求整理企劃工作或執行此流程時，協助產出需求清單、結果摘要及待確認事項",
+        "required": true,
+        "maxLength": 1024
+      },
+      {
+        "id": "inputs",
+        "group": "輸入與資源",
+        "section": "輸入與資源",
+        "label": "必要資料與可用資源",
+        "question": "做撰寫企劃時，有哪些現成資料或指定工具可以用？不知道工具名稱也可以直接描述。開始前還需要你提供什麼？",
+        "example": "企劃工作可提供的文件、素材與來源；資料不足時先詢問來源",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "task",
+        "group": "執行流程",
+        "section": "執行流程",
+        "label": "可重複的操作步驟",
+        "question": "撰寫企劃想先做什麼、再做什麼？哪些步驟需要先給你確認？",
+        "example": "先釐清需求，再整理交付物並核對",
+        "required": true,
+        "maxLength": 20000
+      },
+      {
+        "id": "output",
+        "group": "輸出與驗收",
+        "section": "輸出與驗收",
+        "label": "成果格式與檢查方式",
+        "question": "你會怎麼檢查撰寫企劃的結果？做到什麼程度才算完成？",
+        "example": "需求清單、結果摘要及待確認事項；檢查：內容可追溯，符合已確認的範圍與格式",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "ideas",
+        "group": "邊界與例外",
+        "section": "邊界與例外",
+        "label": "限制與失敗處理",
+        "question": "做撰寫企劃時，有哪些一定要遵守、不能做，或需要特別注意的事？",
+        "example": "不自行增加需求；缺少的事實標記待確認；無法完成時回報缺口，不冒充成功",
+        "required": false,
+        "maxLength": 20000
+      },
+      {
+        "id": "examples",
+        "group": "輸入輸出範例",
+        "section": "輸入輸出範例",
+        "label": "一組輸入與理想輸出",
+        "question": "請舉一個撰寫企劃的情境：你會怎麼請 AI 幫忙？希望它最後給你什麼內容？",
+        "example": "輸入：企劃工作需求說明。輸出：整理後的待辦與驗收條件",
+        "required": false,
+        "maxLength": 20000
+      }
+    ]
+  }
+}

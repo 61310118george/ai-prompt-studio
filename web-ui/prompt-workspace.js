@@ -15,17 +15,9 @@ export async function mountPromptWorkspace({ bridge, state, escapeHtml: esc, rep
   const root = document.querySelector('#page-prompts');
   root.innerHTML = `
     <div class="page-intro"><div><h2>提示詞工作台</h2><p>建立完整專案、單份 AI 協作文件，或整理可重用的提示詞範本。</p></div><span class="agent-chip">預設離線 · AI 分析需確認</span></div>
-    <section class="document-positioning" aria-labelledby="documentPositioningTitle">
-      <div class="document-positioning-heading"><h3 id="documentPositioningTitle">三種文件負責不同事情</h3><p>不再用「角色／任務／想法」硬套所有文件；先依文件用途決定骨架，再由主題標籤調整問題。</p></div>
-      <div class="document-positioning-grid">
-        <article><strong>核心指引 · AGENTS.md</strong><span>每次工作都要遵守的專案範圍、固定規則、確認邊界與驗收方式。</span></article>
-        <article><strong>專案背景 · CONTEXT.md</strong><span>已確認事實、進度、決策、偏好與來源。需由核心指引引用或主動提供，不是系統自動記憶。</span></article>
-        <article><strong>技能 · SKILL.md</strong><span>可重複使用的流程，包含觸發時機、輸入資源、步驟、輸出、例外與驗收。</span></article>
-      </div>
-      <details><summary>模板與 AI 如何一起運作？</summary><p>App 先套用可測試的通用文件骨架，再用標籤加入網頁、遊戲、App、企劃或行銷的主題問題。AI 只負責依標題與已填資料提出條件式追問並整理回答，不會把範例當成事實。開發者可在 <code>resources/ai_prompts/document-builder.md</code> 直接檢查及調整 AI 指令。</p></details>
-    </section>
     <div class="prompt-layout">
       <section class="panel prompt-library"><div class="panel-heading library-panel-heading"><h3>提示詞範本庫</h3><button class="button secondary compact-button" id="promptGroupAdd">新增群組</button></div><div class="prompt-library-body template-library">
+        <p class="library-scope-note"><strong>適用範圍：</strong>提示詞範本庫只提供「提示詞 Prompt（PROMPT.md）」使用；核心指引與 Skill 不會套用這裡的範本。</p>
         <p class="library-help">按住卡片可跨群組或調整順序，拖移時會即時預覽位置。</p>
         <label class="template-search">搜尋範本<input id="promptSearch" type="search" placeholder="例如：客服、JSON、摘要"></label>
         <div id="templateGroups" class="template-groups"></div>
@@ -73,7 +65,8 @@ export async function mountPromptWorkspace({ bridge, state, escapeHtml: esc, rep
     builder?.gate();
     const mcp=builder?.isMcp();
     $('promptBuild').textContent=importedPrompt?'修正提示詞':mcp?'建立 MCP 藍圖':'建立提示詞';
-    $('promptBuild').disabled=!builder?.ready();
+    if(importedPrompt)$('documentEditor').hidden=false;
+    $('promptBuild').disabled=importedPrompt?!$('promptContent').value.trim():!builder?.ready();
     $('promptExport').textContent=builder?.isProject()?'輸出專案資料夾':mcp?'輸出 MCP 專案':'輸出提示詞';
     $('promptContentLabel').textContent=mcp?'預覽 MCP 規格':'預覽提示詞';
     $('promptContent').setAttribute('aria-label',mcp?'預覽 MCP 規格':'預覽提示詞');

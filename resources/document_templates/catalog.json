@@ -1,0 +1,36 @@
+{
+  "version": 2,
+  "checked": "2026-12-18",
+  "notes": {
+    "document": "單獨建立核心指引、提示詞 Prompt 或 Skill。所有主題均可填寫基本資訊，會直接收進這份文件。",
+    "core": "核心指引輸出 AGENTS.md，保存 AI 每次進入專案都要遵守的範圍、規則、確認邊界與驗收方式。",
+    "memory": "提示詞 Prompt 輸出 PROMPT.md，描述這次任務、輸入資料、交付格式與完成條件；使用時請將內容提供給 AI，或明確要求讀取檔案。",
+    "skill": "技能 Skill 用來把經常重複的工作寫成一套做法，告訴 AI 何時使用、怎麼做，以及最後要交出什麼。",
+    "project": "建立完整專案會輸出核心指引、提示詞 Prompt 與技能 Skill。共用資訊填一次，寫入核心指引；其餘文件引用它，並各自描述任務或流程。",
+    "mcp": "MCP 用來讓 AI 連接外部資料與功能，不會取代提示詞。這裡會引導你規劃 Tool、Resource、Prompt、連線方式與安全邊界，最後輸出可執行的 Python MCP Server 起始專案。"
+  },
+  "sources": [
+    {
+      "title": "OpenAI：AGENTS.md",
+      "url": "https://developers.openai.com/codex/guides/agents-md",
+      "use": "專案指令載入範圍"
+    },
+    {
+      "title": "OpenAI：Agent Skills",
+      "url": "https://developers.openai.com/codex/skills",
+      "use": "觸發條件、必要中繼資料與漸進載入"
+    },
+    {
+      "title": "OpenAI：Prompt engineering",
+      "url": "https://developers.openai.com/api/docs/guides/prompt-engineering",
+      "use": "身分、指令、範例與情境"
+    }
+  ],
+  "profile_files": [
+    "profiles/base.json",
+    "profiles/development.json",
+    "profiles/planning.json",
+    "profiles/marketing.json",
+    "profiles/other.json"
+  ]
+}

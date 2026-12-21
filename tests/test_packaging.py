@@ -22,7 +22,7 @@ def test_packaged_ai_check_is_offline(monkeypatch):
 
     monkeypatch.setattr('urllib.request.OpenerDirector.open', forbid)
     monkeypatch.setattr('ai_memory_app.services.credential_store.LocalCredentialStore.load', forbid)
-    assert check_document_ai() == 8
+    assert check_document_ai() == 9
 
 
 def test_packaged_document_resources_cover_topic_flow_and_intake_explanations():
