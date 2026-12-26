@@ -3,6 +3,8 @@ name: Windows 11 validation
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - "download/**"
   pull_request:
   workflow_dispatch:
 
