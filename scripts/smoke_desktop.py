@@ -504,7 +504,7 @@ def main():
                     document.querySelector('[data-page="settings"]').click();document.getElementById('cloudClear').click();
                     await waitFor(()=>document.getElementById('cloudStatus').textContent.includes('未啟用'));
                     await waitFor(()=>document.getElementById('apiStatusText').textContent.includes('未連結'));
-                    if(document.getElementById('appVersion').textContent!=='V1.0')throw Error('Unexpected app version');
+                    if(document.getElementById('appVersion').textContent!=='V2.0')throw Error('Unexpected app version');
                     stage='developer relock';
                     document.querySelector('[data-page="health"]').click();
                     document.getElementById('developerVersionTrigger').click();
@@ -695,7 +695,7 @@ def main():
                       backdropClick(dialog);
                       if(dialog.open)throw Error('Backdrop did not dismiss '+dialog.className);
                     }
-                    window.__smokeResult={passed:true,app_version:'V1.0',document_wizard:true,field_ai_manual_apply:true,project_export:true,developer_mode:true,csv_and_social_optimization:true,native_prompt_import_export:true,static_sidebar_fallback:true,file_export_and_restore:true,editor_saved:true,health_highlight:true,cloud_settings_analysis_and_optimization:'stub transport; no live API call',personal_library_and_live_drag:true};
+                    window.__smokeResult={passed:true,app_version:'V2.0',document_wizard:true,field_ai_manual_apply:true,project_export:true,developer_mode:true,csv_and_social_optimization:true,native_prompt_import_export:true,static_sidebar_fallback:true,file_export_and_restore:true,editor_saved:true,health_highlight:true,cloud_settings_analysis_and_optimization:'stub transport; no live API call',personal_library_and_live_drag:true};
                   } catch(error) { window.__smokeResult={passed:false,error:`${stage}: ${String(error)}`,ai_status:document.getElementById('documentAiStatus')?.textContent,ai_message:document.getElementById('documentAiMessage')?.textContent}; }
                 })();
                 """)

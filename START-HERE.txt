@@ -1,4 +1,4 @@
-AI Prompt Studio Next V1.0｜下載後使用
+AI Prompt Studio Next V2.0｜下載後使用
 
 不需要 Git、不需要 Python，也不用輸入指令。
 
@@ -7,13 +7,13 @@ AI Prompt Studio Next V1.0｜下載後使用
 3. 打開 download 資料夾，選自己的系統：
 
 Windows 11（x64）
-  解壓縮 AI-Prompt-Studio-V1.0-Windows-x64.zip。
+  解壓縮 AI-Prompt-Studio-V2.0-Windows-x64.zip。
   雙擊解壓後的 AI Prompt Studio Next.exe。
   新版已整合成單一 EXE，不需要 _internal 資料夾。
   請先解壓再執行，第一次開啟可能需要稍等。
 
 macOS（Apple Silicon：M1／M2／M3 等）
-  解壓縮 AI-Prompt-Studio-V1.0-macOS-Apple-Silicon.zip。
+  解壓縮 AI-Prompt-Studio-V2.0-macOS-Apple-Silicon.zip。
   把 AI Prompt Studio Next.app 拖到「應用程式」，再開啟。
   這不是 Intel Mac 版本。
 

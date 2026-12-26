@@ -1,6 +1,6 @@
 # AI Prompt Studio Next
 
-- 目前版本：**V1.0**
+- 目前版本：**V2.0**
 - 支援平台：**macOS 14+（Apple Silicon）**、**Windows 11 x64**
 
 AI Prompt Studio Next 是本機優先的提示詞與 AI 專案文件管理工具。核心功能不需 API Key；只有使用者主動執行 AI 輔助功能時，才會把目前編輯的內容送至 Gemini。
@@ -13,8 +13,8 @@ AI Prompt Studio Next 是本機優先的提示詞與 AI 專案文件管理工具
 
 | 系統 | 下載包 | 開啟方式 |
 |---|---|---|
-| Windows 11 x64 | `AI-Prompt-Studio-V1.0-Windows-x64.zip` | 解壓後雙擊 `AI Prompt Studio Next.exe` |
-| macOS 14+ Apple Silicon | `AI-Prompt-Studio-V1.0-macOS-Apple-Silicon.zip` | 解壓後把 `.app` 拖到「應用程式」再開啟 |
+| Windows 11 x64 | `AI-Prompt-Studio-V2.0-Windows-x64.zip` | 解壓後雙擊 `AI Prompt Studio Next.exe` |
+| macOS 14+ Apple Silicon | `AI-Prompt-Studio-V2.0-macOS-Apple-Silicon.zip` | 解壓後把 `.app` 拖到「應用程式」再開啟 |
 
 下載包已包含 Python 與 App 所需套件；Windows 仍需系統提供 Edge WebView2 Runtime。首次開啟可能受系統安全檢查阻擋，本版未經商業簽章或 Apple 公證，請先確認下載來源，勿停用系統防護。
 

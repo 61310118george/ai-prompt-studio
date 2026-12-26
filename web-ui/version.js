@@ -1,3 +1,3 @@
 // The single release value shown in the desktop App.
 // Update this value as part of every released App change.
-export const APP_VERSION = 'V1.0';
+export const APP_VERSION = 'V2.0';

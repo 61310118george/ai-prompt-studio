@@ -3,7 +3,7 @@ set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
-RELEASE_VERSION="V1.0"
+RELEASE_VERSION="V2.0"
 PACKAGE_RELEASE=true
 
 case "${1:-}" in

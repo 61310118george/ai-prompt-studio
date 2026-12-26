@@ -2,7 +2,7 @@ $ErrorActionPreference = "Stop"
 Set-StrictMode -Version Latest
 
 $RootDir = Split-Path -Parent $PSScriptRoot
-$ReleaseVersion = "V1.0"
+$ReleaseVersion = "V2.0"
 $AppName = "AI Prompt Studio Next"
 $VenvDir = Join-Path $RootDir ".venv-windows"
 $Python = Join-Path $VenvDir "Scripts\python.exe"
